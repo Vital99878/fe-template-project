@@ -14,24 +14,9 @@ const ALLOWED_TYPES = [
   'test',
 ]
 
-const ALLOWED_SCOPES = [
-  'tooling',
-  'repo',
-  'config',
-  'ci',
-  'app',
-  'router',
-  'api',
-  'query',
-  'mocks',
-  'shared',
-  'ui',
-  'entities',
-  'features',
-  'widgets',
-  'pages',
-  'docs',
-]
+const { rules } = require('../commitlint.config.cjs')
+const requireTicket = rules['ticket-required'][0] === 2
+const allowedScopes = rules['scope-enum'][2]
 
 module.exports = function format(report = {}) {
   const results = Array.isArray(report.results) ? report.results : []
@@ -46,18 +31,16 @@ module.exports = function format(report = {}) {
     out += `⧗   Введено: ${input}\n`
     out += `✖   Сообщение коммита не соответствует требуемому формату.\n\n`
 
-    out += `Как правильно:\n`
-    out += `  Формат: <КЛЮЧ> <тип>(<scope>)?: <краткое описание>\n`
-    out += `  Пример: ABC-123 feat(api): добавить http client\n\n`
-
+    const prefix = requireTicket ? '<КЛЮЧ> ' : ''
+    out += requireTicket
+      ? 'Ключ задачи обязателен.\n'
+      : 'Ключ задачи необязателен. По умолчанию пишите без ключа.\n'
+    out += 'Если указываете ключ, используйте реальный код проекта и номер задачи через дефис.\n'
+    out += `  ${prefix}<тип>(<scope>): <краткое описание>\n`
+    out += `  ${prefix}fix(api): исправить обработку ошибки\n\n`
     out += `Типы: ${ALLOWED_TYPES.join(', ')}\n`
-    out += `Scope (если указан): ${ALLOWED_SCOPES.join(', ')}\n\n`
-
-    out += `Примеры:\n`
-    out += `  ABC-123 chore(tooling): настроить husky и commitlint\n`
-    out += `  ABC-123 feat(api): добавить http client\n`
-    out += `  ABC-123 fix(query): исправить обработку 401\n`
-    out += `  ABC-123 docs(repo): обновить README\n\n`
+    out += `Scope (если указан): ${allowedScopes.join(', ')}\n`
+    out += `Заголовок до ${rules['header-max-length'][2]} символов.\n\n`
   }
 
   return out
