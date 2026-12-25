@@ -1,12 +1,11 @@
-import { resetUsersDb } from '@/shared/api/msw'
-
+import { resetUsersDb } from './db/usersDb'
 import { exposeMswDevTools } from './devTools'
 
 export async function startMsw() {
   if (!import.meta.env.DEV) return
   if (import.meta.env.VITE_MSW !== 'on') return
 
-  const { worker } = await import('@/shared/api/msw/browser')
+  const { worker } = await import('./browser')
 
   exposeMswDevTools()
   resetUsersDb(40)

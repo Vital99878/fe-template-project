@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { api, request } from '@/shared/api'
-// поправь путь, если request экспортируется иначе:
-// если у тебя helper называется по-другому — замени:
 import { toAppError } from '@/shared/lib/errors/toAppError'
 
 describe('MSW users examples', () => {
@@ -23,6 +21,7 @@ describe('MSW users examples', () => {
       query: { q: 'вит', page: 1, limit: 5, sort: 'name', order: 'asc' },
     })
 
+    expect(page1.total).toBeGreaterThan(0)
     expect(page1.page).toBe(1)
     expect(page1.limit).toBe(5)
     expect(page1.total).toBeGreaterThanOrEqual(page1.items.length)

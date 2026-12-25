@@ -1,13 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { HttpResponse } from 'msw'
-import { beforeAll, describe, expect, it } from 'vitest'
-
-import { initApi } from '@/app/providers/initApi'
+import { describe, expect, it } from 'vitest'
 
 import { api } from '@/shared/api'
-import { makeHandler, server } from '@/shared/api/msw'
+import { makeHandler } from '@/shared/api/msw'
 import { useApiQuery } from '@/shared/api/reactQuery'
+
+import { server } from '../shared/api/msw/server'
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -35,11 +35,6 @@ function MeError() {
 
   return <div>success</div>
 }
-
-beforeAll(() => {
-  // Важно: подключаем интерсепторы один раз (чтобы ошибки нормализовались в AppError)
-  initApi()
-})
 
 describe('MSW + React Query (error)', () => {
   it('maps 500 response to AppError', async () => {

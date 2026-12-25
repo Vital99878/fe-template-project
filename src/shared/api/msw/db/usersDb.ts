@@ -1,5 +1,5 @@
-import type { User } from '@/shared/api/msw'
-import { makeUsers, resetUserSeq } from '@/shared/api/msw'
+import type { User } from '../factories/user'
+import { makeUsers, resetUserSeq } from '../factories/user'
 
 let users: Array<User> = []
 

@@ -1,12 +1,7 @@
 import type { Endpoint } from '@/shared/api/endpoint'
 
 export type MockScenario =
-  | 'happy'
-  | 'unauthorized'
-  | 'forbidden'
-  | 'serverError'
-  | 'networkError'
-  | 'timeout'
+  'happy' | 'unauthorized' | 'forbidden' | 'serverError' | 'networkError' | 'timeout'
 
 export type EndpointKey = string
 

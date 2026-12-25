@@ -1,17 +1,11 @@
 import { HttpResponse } from 'msw'
 
 import { api } from '@/shared/api/endpoints'
-import {
-  getEnum,
-  getInt,
-  getMe,
-  getString,
-  getUserById,
-  patchMe,
-  searchUsers,
-} from '@/shared/api/msw'
 
+import { getUserById, searchUsers } from './db/usersDb'
+import { getEnum, getInt, getString } from './lib/query'
 import { jsonError, jsonOk } from './responses'
+import { getMe, patchMe } from './state'
 import { withScenario } from './withScenario'
 
 export const handlers = [

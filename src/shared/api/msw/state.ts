@@ -1,5 +1,4 @@
-import { resetUsersDb } from '@/shared/api/msw'
-
+import { resetUsersDb } from './db/usersDb'
 import type { User } from './factories/user'
 import { makeUser } from './factories/user'
 
@@ -43,7 +42,7 @@ export function setMe(next: User): User {
 }
 
 export function resetMswState(): void {
-  me = makeUser()
+  me = makeUser({ id: '1' })
   saveToStorage()
   resetUsersDb(40)
 }
