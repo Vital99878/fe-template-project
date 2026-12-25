@@ -1,361 +1,107 @@
-# `master` — расширенный шаблон React
+# fe-template-project
 
-Ветка служит основой для новых приложений с архитектурой Feature-Sliced Design (FSD).
-Здесь собраны общие компоненты интерфейса со Storybook и настроена работа с API через Axios
-и TanStack Query. Для разработки без бэкенда ответы сервера имитирует MSW.
+`master` содержит расширенный шаблон React и TypeScript с архитектурой Feature-Sliced Design.
+Vite собирает приложение, TanStack Router управляет маршрутами, а TanStack Query и Axios работают
+с типизированным API. Можно начать разработку без бэкенда и проверять компоненты в Storybook.
 
-[Страница профиля](src/pages/profile-me/ui/ProfileMePage.tsx) показывает, как запросить данные
-пользователя и отобразить их с помощью общих компонентов. [Тест навигации](src/app.test.tsx) проверяет главное меню. При включённом MSW в режиме разработки список сценариев доступен через `window.__msw.scenario`.
+## Запуск из чистого клона
 
-**Агент может создавать локальные коммиты без повторного согласования.**
-Начинайте заголовок с ключа задачи, например `ABC-123`.
-Для `git push` нужно отдельное согласование.
-
----
-
-Welcome to your new TanStack app!
-
-# Getting Started
-
-## Требования
-
-- Node.js (желательно актуальный LTS)
-- Включённый Corepack (чтобы использовать закреплённую версию пакетного менеджера)
-- Пакетный менеджер: **pnpm** (обязателен)
-
-### Включить pnpm через Corepack (один раз на машине)
-
-````bash
-corepack enable
-
-
-To run this application:
+Нужны Git, Node.js и pnpm 9.15.0. Поддерживаемые версии Node.js указаны в
+[package.json](package.json) в поле `engines`. Для нового окружения подойдёт Node.js 24 от 24.15.0.
+Если используете Corepack, один раз выполните `corepack enable`. Версия pnpm закреплена в `packageManager`.
 
 ```bash
-pnpm install
-pnpm run dev
-````
+git clone https://github.com/Vital99878/fe-template-project.git
+cd fe-template-project
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-# Building For Production
+Откройте [главную страницу](http://localhost:3000/). В шапке можно открыть меню и переключить тему.
+Ссылка **Profile** ведёт на [страницу профиля](http://localhost:3000/profile/me).
+В режиме разработки MSW по умолчанию возвращает профиль с именем «Виталий».
 
-To build this application for production:
+## Проверки и сборка
+
+Для браузерных тестов один раз установите Chromium из версии Playwright, закреплённой в проекте.
+Повторите команду после обновления Playwright.
 
 ```bash
-pnpm run build
+pnpm exec playwright install chromium --only-shell
 ```
 
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
-
-```bash
-pnpm run test
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-## Linting & Formatting
-
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
-
-```bash
-pnpm run lint
-pnpm run format
-pnpm run check
-```
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router). The initial setup is a file based router. Which means that the routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add another a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from '@tanstack/react-router'
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you use the `<Outlet />` component.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { Outlet, createRootRoute } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-
-import { Link } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  component: () => (
-    <>
-      <header>
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-        </nav>
-      </header>
-      <Outlet />
-      <TanStackRouterDevtools />
-    </>
-  ),
-})
-```
-
-The `<TanStackRouterDevtools />` component is not required so you can remove it if you don't want it in your layout.
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-const peopleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/people',
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json() as Promise<{
-      results: {
-        name: string
-      }[]
-    }>
-  },
-  component: () => {
-    const data = peopleRoute.useLoaderData()
-    return (
-      <ul>
-        {data.results.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    )
-  },
-})
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-### React-Query
-
-React-Query is an excellent addition or alternative to route loading and integrating it into you application is a breeze.
-
-First add your dependencies:
-
-```bash
-pnpm install @tanstack/react-query @tanstack/react-query-devtools
-```
-
-Next we'll need to create a query client and provider. We recommend putting those in `main.tsx`.
-
-```tsx
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-
-// ...
-
-const queryClient = new QueryClient()
-
-// ...
-
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-
-  root.render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-}
-```
-
-You can also add TanStack Query Devtools to the root route (optional).
-
-```tsx
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-
-const rootRoute = createRootRoute({
-  component: () => (
-    <>
-      <Outlet />
-      <ReactQueryDevtools buttonPosition="top-right" />
-      <TanStackRouterDevtools />
-    </>
-  ),
-})
-```
-
-Now you can use `useQuery` to fetch your data.
-
-```tsx
-import { useQuery } from '@tanstack/react-query'
-
-import './App.css'
-
-function App() {
-  const { data } = useQuery({
-    queryKey: ['people'],
-    queryFn: () =>
-      fetch('https://swapi.dev/api/people')
-        .then((res) => res.json())
-        .then((data) => data.results as { name: string }[]),
-    initialData: [],
-  })
-
-  return (
-    <div>
-      <ul>
-        {data.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-export default App
-```
-
-You can find out everything you need to know on how to use React-Query in the [React-Query documentation](https://tanstack.com/query/latest/docs/framework/react/overview).
-
-## State Management
-
-Another common requirement for React applications is state management. There are many options for state management in React. TanStack Store provides a great starting point for your project.
-
-First you need to add TanStack Store as a dependency:
-
-```bash
-pnpm install @tanstack/store
-```
-
-Now let's create a simple counter in the `src/App.tsx` file as a demonstration.
-
-```tsx
-import { useStore } from '@tanstack/react-store'
-import { Store } from '@tanstack/store'
-import './App.css'
-
-const countStore = new Store(0)
-
-function App() {
-  const count = useStore(countStore)
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>Increment - {count}</button>
-    </div>
-  )
-}
-
-export default App
-```
-
-One of the many nice features of TanStack Store is the ability to derive state from other state. That derived state will update when the base state updates.
-
-Let's check this out by doubling the count using derived state.
-
-```tsx
-import { useStore } from '@tanstack/react-store'
-import { Store, Derived } from '@tanstack/store'
-import './App.css'
-
-const countStore = new Store(0)
-
-const doubledStore = new Derived({
-  fn: () => countStore.state * 2,
-  deps: [countStore],
-})
-doubledStore.mount()
-
-function App() {
-  const count = useStore(countStore)
-  const doubledCount = useStore(doubledStore)
-
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>Increment - {count}</button>
-      <div>Doubled - {doubledCount}</div>
-    </div>
-  )
-}
-
-export default App
-```
-
-We use the `Derived` class to create a new store that is derived from another store. The `Derived` class has a `mount` method that will start the derived store updating.
-
-Once we've created the derived store we can use it in the `App` component just like we would any other store using the `useStore` hook.
-
-You can find out everything you need to know on how to use TanStack Store in the [TanStack Store documentation](https://tanstack.com/store/latest).
-
-# Demo files test commit msg
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-## Заголовок коммита (первая строка)
-
-Формат **заголовка** (обязательно):
-`<тип>(<scope>)?: <краткое описание>`
-
-Пример заголовка:
-`feat(api): добавить http client`
-
-Типы:
-build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test
-
-Scope (если указан):
-tooling, repo, config, ci, app, router, api, query, mocks, shared, ui, entities, features, widgets, pages, docs
-
-Длинна всего заголовка:
-<= 100 символов
-
-Тело коммита можно писать свободно, любым языком
-
-## API + MSW: как добавить новый эндпоинт
-
-В шаблоне API устроен так:
-
-- `registry` эндпоинтов: `src/shared/api/endpoints.ts`
-- единый вызов запросов: `src/shared/api/request.ts`
-- обвязка TanStack Query: `src/shared/api/reactQuery.ts`
-- MSW (моки): `src/shared/api/msw/*`
-
-### 1) Добавить эндпоинт в registry
-
-Файл: `src/shared/api/endpoints.ts`
+| Команда                                   | Что делает                                                     |
+| ----------------------------------------- | -------------------------------------------------------------- |
+| `pnpm run check`                          | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
+| `pnpm exec tsc -p tsconfig.json --noEmit` | Проверяет типы                                                 |
+| `pnpm test`                               | Запускает оба проекта Vitest                                   |
+| `pnpm run test:app`                       | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
+| `pnpm run test:storybook`                 | Запускает истории в Chromium через Playwright                  |
+| `pnpm build`                              | Собирает приложение в `dist` и проверяет типы                  |
+| `pnpm preview`                            | Запускает локальный просмотр собранного приложения             |
+| `pnpm storybook`                          | Открывает Storybook на порту 6006                              |
+| `pnpm run build-storybook`                | Собирает статический Storybook в `storybook-static`            |
+| `pnpm audit`                              | Проверяет зависимости на известные уязвимости                  |
+
+Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
+Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
+
+## Работа с API и MSW
+
+[Typed Endpoint Registry](src/shared/api/endpoints.ts) описывает метод, путь и типы каждого запроса.
+[Клиент запросов](src/shared/api/request.ts) подставляет параметры пути и передаёт запрос в Axios.
+[Обёртки TanStack Query](src/shared/api/reactQuery.ts) используют тот же реестр для запросов,
+мутаций и ключей кеша.
 
 ```ts
-import { endpoint } from './endpoint'
+import { api, request } from '@/shared/api'
 
-// Пример: GET /users/:id
-export type User = { id: string; name: string }
-
-export const api = {
-  users: {
-    byId: endpoint<void, User, void, { id: string }>('GET', '/users/:id'),
-  },
-} as const
+const profile = await request(api.auth.me)
+const user = await request(api.users.byId, { path: { id: '1' } })
 ```
+
+Чтобы добавить запрос, объявите его в реестре через `endpoint<Body, Response, Query, Path>`.
+Для отсутствующих данных используйте `void`. Затем добавьте сценарий в
+[обработчики MSW](src/shared/api/msw/handlers.ts) и тест по примеру
+[поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
+
+### Как проверить обработку ошибок
+
+В режиме разработки при `VITE_MSW=on` откройте консоль браузера на странице профиля.
+Переключите сценарий для `GET /me` и перезагрузите страницу, чтобы повторить запрос без кеша.
+
+```js
+window.__msw.setEndpoint(window.__msw.api.auth.me, window.__msw.scenario.serverError)
+location.reload()
+```
+
+На экране появится ошибка HTTP 500. Выполните `window.__msw.reset()` и нажмите **Повторить**.
+Список сценариев доступен в `window.__msw.scenario`. Подробнее о работе моков читайте в
+[инструкции MSW](docs/msw.md).
+
+Для работы с реальным сервером задайте `VITE_MSW=off` и `VITE_API_BASE_URL` в `.env.local`,
+затем перезапустите Vite. В production MSW не запускается. Укажите адрес API перед сборкой
+или настройте сервер для обработки запросов по относительным путям, включая `GET /me`.
+
+## Структура приложения
+
+- [Корневой компонент](src/app/App.tsx) подключает тему, TanStack Query, обработку ошибок и маршрутизатор.
+- [Файловые маршруты](src/routes) описывают страницы. Vite обновляет `src/routeTree.gen.ts` автоматически.
+- [Профиль](src/pages/profile-me/ui/ProfileMePage.tsx) показывает загрузку данных и обработку ошибок.
+- [Базовые компоненты](src/shared/ui/readme.md) и [составные блоки](src/shared/ui/blocks/readme.md) используют общие стили Tailwind CSS.
+- [Тест навигации](src/app.test.tsx) проверяет главную страницу, меню, тему и переход в профиль.
+
+## Работа с Git
+
+Агенту разрешены локальные коммиты по текущей задаче без повторного согласования.
+Создание веток и pull requests требует явного поручения. Согласуйте `push`, `merge` и `rebase`
+с пользователем. Полные правила приведены в [AGENTS.md](AGENTS.md).
+
+В начале заголовка коммита укажите ключ задачи, затем тип, необязательную область и краткое описание.
+Длина заголовка до 100 символов. Список областей задан в [конфигурации Commitlint](commitlint.config.cjs).
+
+```text
+ABC-123 feat(api): добавить поиск пользователей
+```
+
+Husky проверяет lock-файлы, запускает lint-staged и проверяет заголовок через Commitlint.
