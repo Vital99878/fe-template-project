@@ -1,6 +1,14 @@
 import { cx } from '@/shared/lib/cx'
 
-export type TextareaSize = 'sm' | 'md' | 'lg'
+import { controlBase, controlBorder } from '../controlStyles'
+
+const sizes = {
+  sm: 'min-h-[80px] px-3 py-2 text-sm',
+  md: 'min-h-[96px] px-3 py-2.5 text-sm',
+  lg: 'min-h-[120px] px-4 py-3 text-base',
+}
+
+export type TextareaSize = keyof typeof sizes
 
 type Opts = {
   size?: TextareaSize
@@ -9,24 +17,13 @@ type Opts = {
   className?: string
 }
 
-export function textareaClasses({ size = 'md', invalid, fullWidth, className }: Opts = {}) {
-  const base =
-    'block w-full rounded-md border bg-card text-fg shadow-sm transition ' +
-    'placeholder:text-muted ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg ' +
-    'disabled:opacity-60 disabled:pointer-events-none'
-
-  const sizes: Record<TextareaSize, string> = {
-    sm: 'min-h-[80px] px-3 py-2 text-sm',
-    md: 'min-h-[96px] px-3 py-2.5 text-sm',
-    lg: 'min-h-[120px] px-4 py-3 text-base',
-  }
-
+export function textareaClasses({ size = 'md', invalid, className }: Opts = {}) {
+  // Исторически Textarea занимает всю ширину даже при fullWidth={false}.
   return cx(
-    base,
+    controlBase,
+    'w-full',
     sizes[size],
-    fullWidth && 'w-full',
-    invalid ? 'border-danger focus-visible:ring-danger/40' : 'border-border',
+    invalid ? controlBorder.invalid : controlBorder.normal,
     className,
   )
 }

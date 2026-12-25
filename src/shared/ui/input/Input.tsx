@@ -10,7 +10,6 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 }
 
 export function Input({ invalid, fullWidth, className, uiSize = 'md', ...rest }: Props) {
-  return (
-    <input {...rest} className={inputClasses({ size: uiSize, invalid, fullWidth, className })} />
-  )
+  const rootClass = inputClasses({ size: uiSize, invalid, fullWidth, className })
+  return <input {...rest} className={rootClass} />
 }

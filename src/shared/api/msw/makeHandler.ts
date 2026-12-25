@@ -1,5 +1,5 @@
-import type { HttpHandler, HttpResponseResolver } from 'msw'
-import { http } from 'msw'
+import type { HttpHandler, HttpResponseResolver } from 'msw/http'
+import { http } from 'msw/http'
 
 import type { Endpoint } from '@/shared/api/index'
 

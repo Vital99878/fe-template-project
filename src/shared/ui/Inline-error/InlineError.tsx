@@ -1,7 +1,12 @@
 import { AlertTriangle } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { cx } from '@/shared/lib/cx'
 import { toAppError } from '@/shared/lib/errors/toAppError'
+import { Card } from '@/shared/ui/card'
+
+const retry =
+  'rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg transition hover:opacity-90'
 
 type InlineErrorProps = {
   error: unknown
@@ -23,12 +28,7 @@ export function InlineError({
   const e = toAppError(error)
 
   return (
-    <div
-      role="alert"
-      className={['border-border bg-card rounded-lg border p-4 shadow-sm', className]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <Card role="alert" className={cx('p-4', className)}>
       <div className="flex items-start gap-3">
         <div className="text-danger mt-0.5 shrink-0">
           <AlertTriangle className="h-5 w-5" />
@@ -41,7 +41,7 @@ export function InlineError({
           {showMeta ? (
             <div className="text-muted mt-2 space-y-1 text-xs">
               {e.status != null ? <div>HTTP: {e.status}</div> : null}
-              {<div>code: {e.code}</div>}
+              <div>code: {e.code}</div>
               {e.requestId ? <div>requestId: {e.requestId}</div> : null}
             </div>
           ) : null}
@@ -49,11 +49,7 @@ export function InlineError({
           {onRetry || actions ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {onRetry ? (
-                <button
-                  type="button"
-                  onClick={onRetry}
-                  className="bg-primary text-primary-fg rounded-md px-3 py-1.5 text-sm font-medium transition hover:opacity-90"
-                >
+                <button type="button" className={retry} onClick={onRetry}>
                   Повторить
                 </button>
               ) : null}
@@ -63,6 +59,6 @@ export function InlineError({
           ) : null}
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

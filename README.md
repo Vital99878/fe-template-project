@@ -6,16 +6,24 @@ Vite собирает приложение, TanStack Router управляет �
 
 ## Запуск из чистого клона
 
-Нужны Git, Node.js и pnpm 9.15.0. Поддерживаемые версии Node.js указаны в
-[package.json](package.json) в поле `engines`. Для нового окружения подойдёт Node.js 24 от 24.15.0.
-Если используете Corepack, один раз выполните `corepack enable`. Версия pnpm закреплена в `packageManager`.
+Установите Git и [Node.js 26 LTS с npm](https://nodejs.org/en/download).
+Для разработки и CI используйте версию 26.x, указанную в [.nvmrc](.nvmrc).
+Совместимые версии, включая Node.js 24 от 24.15.0, перечислены в `engines.node`
+в [package.json](package.json). Для установки или обновления pnpm используйте npm.
 
 ```bash
+npm install --global pnpm@12.30.1
 git clone https://github.com/Vital99878/fe-template-project.git
 cd fe-template-project
+node -v
+pnpm -v
 pnpm install --frozen-lockfile
 pnpm dev
 ```
+
+В каталоге проекта ожидаются Node.js `v26.x` и pnpm `12.30.1` из `packageManager`.
+Если версии отличаются, проверьте порядок каталогов в `PATH`. В Windows выполните
+`where.exe node` и `where.exe pnpm`. Corepack не требуется.
 
 Откройте [главную страницу](http://localhost:3000/). В шапке можно открыть меню и переключить тему.
 Ссылка **Profile** ведёт на [страницу профиля](http://localhost:3000/profile/me).
@@ -30,21 +38,40 @@ pnpm dev
 pnpm exec playwright install chromium --only-shell
 ```
 
-| Команда                                   | Что делает                                                     |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| `pnpm run check`                          | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
-| `pnpm exec tsc -p tsconfig.json --noEmit` | Проверяет типы                                                 |
-| `pnpm test`                               | Запускает оба проекта Vitest                                   |
-| `pnpm run test:app`                       | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
-| `pnpm run test:storybook`                 | Запускает истории в Chromium через Playwright                  |
-| `pnpm build`                              | Собирает приложение в `dist` и проверяет типы                  |
-| `pnpm preview`                            | Запускает локальный просмотр собранного приложения             |
-| `pnpm storybook`                          | Открывает Storybook на порту 6006                              |
-| `pnpm run build-storybook`                | Собирает статический Storybook в `storybook-static`            |
-| `pnpm audit`                              | Проверяет зависимости на известные уязвимости                  |
+| Команда                                             | Что делает                                                     |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint             |
+| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
+| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                 |
+| `pnpm test`                                         | Запускает оба проекта Vitest                                   |
+| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
+| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                  |
+| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                  |
+| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения             |
+| `pnpm storybook`                                    | Открывает Storybook на порту 6006                              |
+| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`            |
+| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                  |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
+
+В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
+В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
+Storybook запускается без перехвата запросов MSW.
+
+### Что проверяет CI
+
+[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master`, при push в `master`
+и вручную. На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
+После сверки версий CI один раз выполняет `pnpm install --frozen-lockfile`.
+
+Только на PR Commitlint проверяет диапазон от базового коммита до вершины ветки.
+При каждом запуске CI проверяет форматтер, выполняет `pnpm run check`, тесты приложения
+и `pnpm run build`. Сборка включает `tsc` с [noEmit](tsconfig.json).
+Затем CI устанавливает Chromium с системными библиотеками, запускает тесты историй и собирает Storybook.
+
+При обновлении зависимостей проверяйте `pnpm ignored-builds`. Решения по скриптам сборки
+задавайте для конкретных пакетов в [pnpm-workspace.yaml](pnpm-workspace.yaml).
 
 ## Работа с API и MSW
 
@@ -65,6 +92,11 @@ const user = await request(api.users.byId, { path: { id: '1' } })
 [обработчики MSW](src/shared/api/msw/handlers.ts) и тест по примеру
 [поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
 
+При `VITE_MSW=on` в режиме разработки [плагин MSW 3 для Vite](vite.config.ts) предоставляет
+`virtual:msw`. Приложение [включает перехват](src/shared/api/msw/start.ts) до первого рендера.
+Генерировать файл воркера вручную не нужно. Тесты приложения используют отдельный
+[сервер MSW для Node.js](src/shared/api/msw/server.ts).
+
 ### Как проверить обработку ошибок
 
 В режиме разработки при `VITE_MSW=on` откройте консоль браузера на странице профиля.
@@ -79,7 +111,7 @@ location.reload()
 Список сценариев доступен в `window.__msw.scenario`. Подробнее о работе моков читайте в
 [инструкции MSW](docs/msw.md).
 
-Для работы с реальным сервером задайте `VITE_MSW=off` и `VITE_API_BASE_URL` в `.env.local`,
+Для работы с реальным сервером задайте `VITE_MSW=off` и `VITE_API_BASE_URL` в `.env.development.local`,
 затем перезапустите Vite. В production MSW не запускается. Укажите адрес API перед сборкой
 или настройте сервер для обработки запросов по относительным путям, включая `GET /me`.
 
@@ -97,11 +129,15 @@ location.reload()
 Создание веток и pull requests требует явного поручения. Согласуйте `push`, `merge` и `rebase`
 с пользователем. Полные правила приведены в [AGENTS.md](AGENTS.md).
 
-В начале заголовка коммита укажите ключ задачи, затем тип, необязательную область и краткое описание.
-Длина заголовка до 100 символов. Список областей задан в [конфигурации Commitlint](commitlint.config.cjs).
+По умолчанию пишите без ключа задачи. Укажите тип, необязательную область и краткое описание.
+Длина заголовка до 100 символов. Если есть реальный ключ задачи, его можно поставить перед
+типом через пробел. Не придумывайте номера.
 
 ```text
-ABC-123 feat(api): добавить поиск пользователей
+fix(api): исправить обработку ошибки
 ```
 
-Husky проверяет lock-файлы, запускает lint-staged и проверяет заголовок через Commitlint.
+Список областей задан в [конфигурации Commitlint](commitlint.config.cjs). Чтобы сделать ключ
+обязательным в производном проекте, поменяйте только `REQUIRE_TICKET` на `true` в этом файле.
+[Хук Husky](.husky/commit-msg) и [проверка PR в CI](.github/workflows/ci.yml) читают одну конфигурацию.
+Husky также проверяет lock-файлы и запускает lint-staged.

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type React from 'react'
 
-import type { LinkSize, LinkVariant } from './linkClasses'
+import type { LinkSize, LinkUnderline, LinkVariant } from './linkClasses'
 import { linkClasses } from './linkClasses'
 
 type RouterLinkProps = React.ComponentProps<typeof Link>
@@ -9,20 +9,14 @@ type RouterLinkProps = React.ComponentProps<typeof Link>
 type Props = Omit<RouterLinkProps, 'className'> & {
   variant?: LinkVariant
   size?: LinkSize
-  underline?: 'hover' | 'always' | 'never'
+  underline?: LinkUnderline
   className?: string
 }
 
-export function AppLink({
-  variant = 'default',
-  size = 'md',
-  underline = 'hover',
-  className,
-  children,
-  ...rest
-}: Props) {
+export function AppLink({ variant, size, underline, className, children, ...rest }: Props) {
+  const rootClass = linkClasses({ variant, size, underline, className })
   return (
-    <Link {...rest} className={linkClasses({ variant, size, underline, className })}>
+    <Link {...rest} className={rootClass}>
       {children}
     </Link>
   )

@@ -1,8 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { AppLink } from '../shared/ui'
+import { cx } from '@/shared/lib/cx'
+import { AppLink } from '@/shared/ui'
 
 import logo from '../logo.svg'
+
+const welcome = 'bg-welcome text-[calc(10px+2vmin)] text-on-dark'
+const mark = 'pointer-events-none h-[40vmin] animate-[spin_20s_linear_infinite]'
 
 export const Route = createFileRoute('/')({
   component: App,
@@ -11,17 +15,13 @@ export const Route = createFileRoute('/')({
 function App() {
   return (
     <div className="text-center">
-      <header className="flex min-h-screen flex-col items-center justify-center bg-[#282c34] text-[calc(10px+2vmin)] text-white">
-        <img
-          src={logo}
-          className="pointer-events-none h-[40vmin] animate-[spin_20s_linear_infinite]"
-          alt="logo"
-        />
+      <header className={cx('flex min-h-screen flex-col items-center justify-center', welcome)}>
+        <img src={logo} className={mark} alt="logo" />
         <p>
           Edit <code>src/routes/index.tsx</code> and save to reload.
         </p>
         <AppLink
-          variant={'muted'}
+          variant="muted"
           href="https://reactjs.org"
           target="_blank"
           rel="noopener noreferrer"
@@ -31,7 +31,7 @@ function App() {
         <AppLink href="https://tanstack.com" target="_blank" rel="noopener noreferrer">
           Learn TanStack
         </AppLink>
-        <AppLink variant={'danger'} to={`/profile/me`}>
+        <AppLink variant="danger" to="/profile/me">
           Profile
         </AppLink>
       </header>
