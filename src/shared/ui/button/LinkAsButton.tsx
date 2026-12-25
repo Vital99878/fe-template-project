@@ -18,8 +18,8 @@ type Props = RouterLinkProps & {
 }
 
 export function LinkAsButton({
-  variant = 'primary',
-  size = 'md',
+  variant,
+  size,
   fullWidth,
   isLoading,
   disabled,
@@ -32,6 +32,15 @@ export function LinkAsButton({
   ...rest
 }: Props) {
   const isDisabled = disabled || isLoading
+
+  const rootClass = buttonClasses({
+    variant,
+    size,
+    fullWidth,
+    loading: isLoading,
+    disabled,
+    className,
+  })
 
   return (
     <Link
@@ -46,14 +55,7 @@ export function LinkAsButton({
       }}
       aria-disabled={isDisabled || undefined}
       tabIndex={isDisabled ? -1 : tabIndex}
-      className={buttonClasses({
-        variant,
-        size,
-        fullWidth,
-        loading: isLoading,
-        disabled: isDisabled,
-        className,
-      })}
+      className={rootClass}
     >
       {(state) => (
         <>
