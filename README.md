@@ -6,16 +6,24 @@ Vite собирает приложение, TanStack Router управляет �
 
 ## Запуск из чистого клона
 
-Нужны Git, Node.js и pnpm 9.15.0. Поддерживаемые версии Node.js указаны в
-[package.json](package.json) в поле `engines`. Для нового окружения подойдёт Node.js 24 от 24.15.0.
-Если используете Corepack, один раз выполните `corepack enable`. Версия pnpm закреплена в `packageManager`.
+Установите Git и [Node.js 26 LTS с npm](https://nodejs.org/en/download).
+Для разработки и CI используйте версию 26.x, указанную в [.nvmrc](.nvmrc).
+Совместимые версии, включая Node.js 24 от 24.15.0, перечислены в `engines.node`
+в [package.json](package.json). Для установки или обновления pnpm используйте npm.
 
 ```bash
+npm install --global pnpm@12.30.1
 git clone https://github.com/Vital99878/fe-template-project.git
 cd fe-template-project
+node -v
+pnpm -v
 pnpm install --frozen-lockfile
 pnpm dev
 ```
+
+В каталоге проекта ожидаются Node.js `v26.x` и pnpm `12.30.1` из `packageManager`.
+Если версии отличаются, проверьте порядок каталогов в `PATH`. В Windows выполните
+`where.exe node` и `where.exe pnpm`. Corepack не требуется.
 
 Откройте [главную страницу](http://localhost:3000/). В шапке можно открыть меню и переключить тему.
 Ссылка **Profile** ведёт на [страницу профиля](http://localhost:3000/profile/me).
@@ -30,18 +38,19 @@ pnpm dev
 pnpm exec playwright install chromium --only-shell
 ```
 
-| Команда                                   | Что делает                                                     |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| `pnpm run check`                          | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
-| `pnpm exec tsc -p tsconfig.json --noEmit` | Проверяет типы                                                 |
-| `pnpm test`                               | Запускает оба проекта Vitest                                   |
-| `pnpm run test:app`                       | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
-| `pnpm run test:storybook`                 | Запускает истории в Chromium через Playwright                  |
-| `pnpm build`                              | Собирает приложение в `dist` и проверяет типы                  |
-| `pnpm preview`                            | Запускает локальный просмотр собранного приложения             |
-| `pnpm storybook`                          | Открывает Storybook на порту 6006                              |
-| `pnpm run build-storybook`                | Собирает статический Storybook в `storybook-static`            |
-| `pnpm audit`                              | Проверяет зависимости на известные уязвимости                  |
+| Команда                                             | Что делает                                                     |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint             |
+| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
+| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                 |
+| `pnpm test`                                         | Запускает оба проекта Vitest                                   |
+| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
+| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                  |
+| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                  |
+| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения             |
+| `pnpm storybook`                                    | Открывает Storybook на порту 6006                              |
+| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`            |
+| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                  |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
@@ -49,6 +58,20 @@ pnpm exec playwright install chromium --only-shell
 В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
 В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
 Storybook запускается без перехвата запросов MSW.
+
+### Что проверяет CI
+
+[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master`, при push в `master`
+и вручную. На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
+После сверки версий CI один раз выполняет `pnpm install --frozen-lockfile`.
+
+Только на PR Commitlint проверяет диапазон от базового коммита до вершины ветки.
+При каждом запуске CI проверяет форматтер, выполняет `pnpm run check`, тесты приложения
+и `pnpm run build`. Сборка включает `tsc` с [noEmit](tsconfig.json).
+Затем CI устанавливает Chromium с системными библиотеками, запускает тесты историй и собирает Storybook.
+
+При обновлении зависимостей проверяйте `pnpm ignored-builds`. Решения по скриптам сборки
+задавайте для конкретных пакетов в [pnpm-workspace.yaml](pnpm-workspace.yaml).
 
 ## Работа с API и MSW
 
