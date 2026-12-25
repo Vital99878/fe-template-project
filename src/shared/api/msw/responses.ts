@@ -1,5 +1,6 @@
 import type { JsonBodyType } from 'msw'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw/http'
+import { delay } from 'msw/utils/delay'
 
 export function jsonOk<T extends JsonBodyType>(
   data: T,

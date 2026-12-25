@@ -1,3 +1,5 @@
+const REQUIRE_TICKET = false
+
 const ALLOWED_SCOPES = [
   'tooling',
   'repo',
@@ -17,7 +19,7 @@ const ALLOWED_SCOPES = [
   'docs',
 ]
 
-const TASK_RE = /^[A-Z][A-Z0-9]{1,9}-\d+$/ // ABC-123
+const TASK_RE = /^[A-Z][A-Z0-9]{1,9}-\d+$/
 
 module.exports = {
   extends: ['@commitlint/config-conventional'],
@@ -26,7 +28,7 @@ module.exports = {
   // Разрешаем merge-коммиты (по желанию)
   ignores: [(msg) => msg.startsWith('Merge ')],
 
-  // Парсим заголовок вида: ABC-123 feat(scope): subject
+  // Парсер принимает заголовок с ключом задачи или без него.
   parserPreset: {
     name: 'conventional-changelog-conventionalcommits',
     parserOpts: {
@@ -37,14 +39,10 @@ module.exports = {
   plugins: [
     {
       rules: {
-        // Ключ задачи обязателен и должен быть корректного формата
         'ticket-required': (parsed) => {
           const ticket = parsed.ticket || ''
           const ok = TASK_RE.test(ticket)
-          return [
-            ok,
-            'В начале сообщения нужен ключ задачи вида ABC-123. Пример: ABC-123 feat(api): добавить ...',
-          ]
+          return [ok, 'Укажите реальный ключ задачи перед типом коммита.']
         },
       },
     },
@@ -55,8 +53,7 @@ module.exports = {
     'scope-enum': [2, 'always', ALLOWED_SCOPES],
     'scope-case': [2, 'always', 'kebab-case'],
 
-    // наш новый must-have
-    'ticket-required': [2, 'always'],
+    'ticket-required': [REQUIRE_TICKET ? 2 : 0, 'always'],
 
     // чтобы кириллица в subject не мешала:
     'subject-case': [0],

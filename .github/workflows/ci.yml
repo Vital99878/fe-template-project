@@ -18,49 +18,51 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          fetch-depth: 0
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Setup Node.js and pnpm
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@26
+          cache: true
+          install: false
 
-      - name: Activate pnpm from package.json
-        run: corepack prepare --activate
-
-      - name: Show versions
+      - name: Check tool versions
         run: |
           node -v
           pnpm -v
+          node -e "if (process.versions.node.split('.')[0] !== '26') process.exit(1)"
+          expected=$(node -p "require('./package.json').packageManager")
+          test "pnpm@$(pnpm -v)" = "$expected"
 
-      - name: Get pnpm store path
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Install deps
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check forbidden lockfiles
-        run: pnpm run check:lockfiles
-
-      - name: Format check (Prettier)
-        run: pnpm run format:check
-
-      - name: Lint (ESLint)
-        run: pnpm run lint
-
-      - name: Typecheck (tsc)
-        run: pnpm exec tsc -p tsconfig.json --noEmit
-
-      - name: Commit messages (commitlint) - PR only
+      - name: Check commit messages
         if: github.event_name == 'pull_request'
-        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+      - name: Test Commitlint formatter
+        run: node --test scripts/commitlint-formatter.test.cjs
+
+      - name: Check lockfiles, formatting and lint
+        run: pnpm run check
+
+      - name: Test application
+        run: pnpm run test:app
+
+      - name: Build application and check types
+        run: pnpm run build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium --only-shell
+
+      - name: Test stories in Chromium
+        run: pnpm run test:storybook
+
+      - name: Build Storybook
+        run: pnpm run build-storybook
