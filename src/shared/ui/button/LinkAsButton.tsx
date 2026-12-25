@@ -1,5 +1,5 @@
-import React from 'react'
 import { Link } from '@tanstack/react-router'
+import type React from 'react'
 import type { ReactNode } from 'react'
 
 import type { ButtonSize, ButtonVariant } from './buttonClasses'
@@ -7,12 +7,7 @@ import { buttonClasses } from './buttonClasses'
 
 type RouterLinkProps = React.ComponentProps<typeof Link>
 
-type LinkRenderState = {
-  isActive: boolean
-  isTransitioning: boolean
-}
-
-type Props = Omit<RouterLinkProps, 'children'> & {
+type Props = RouterLinkProps & {
   variant?: ButtonVariant
   size?: ButtonSize
   fullWidth?: boolean
@@ -20,11 +15,6 @@ type Props = Omit<RouterLinkProps, 'children'> & {
   disabled?: boolean
   leftIcon?: ReactNode
   rightIcon?: ReactNode
-  children?: ReactNode | ((state: LinkRenderState) => ReactNode)
-}
-
-function renderChildren(children: Props['children'], state: LinkRenderState): ReactNode {
-  return typeof children === 'function' ? children(state) : children
 }
 
 export function LinkAsButton({
@@ -68,7 +58,9 @@ export function LinkAsButton({
       {(state) => (
         <>
           {leftIcon ? <span className="shrink-0">{leftIcon}</span> : null}
-          <span className="min-w-0">{renderChildren(children, state)}</span>
+          <span className="min-w-0">
+            {typeof children === 'function' ? children(state) : children}
+          </span>
           {rightIcon ? <span className="shrink-0">{rightIcon}</span> : null}
           {isLoading ? <span className="sr-only">Loading</span> : null}
         </>

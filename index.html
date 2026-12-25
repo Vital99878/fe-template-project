@@ -8,8 +8,7 @@
           const mode = localStorage.getItem(STORAGE_KEY) || 'system'
 
           const systemDark =
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
 
           const resolved = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode
 

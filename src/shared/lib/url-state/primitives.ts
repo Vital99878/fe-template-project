@@ -22,5 +22,5 @@ export function parseNumberEnum<T extends ReadonlyArray<number>>(
   fallback: T[number],
 ): T[number] {
   const n = Number(value)
-  return (allowed as ReadonlyArray<number>).includes(n) ? (n as T[number]) : fallback
+  return (allowed as ReadonlyArray<number>).includes(n) ? n : fallback
 }

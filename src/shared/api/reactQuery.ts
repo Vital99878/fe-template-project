@@ -35,7 +35,7 @@ export function apiQueryKey<TEndpoint extends Endpoint<NoData, any, any, any>>(
     base.push({ path: (args as any)?.path, query: (args as any)?.query })
   }
 
-  return base as QueryKey
+  return base
 }
 
 // ---------- query options ----------

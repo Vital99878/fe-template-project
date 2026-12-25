@@ -10,22 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProfileMeRouteImport } from './routes/profile/me'
 import { Route as DebugCrashRouteImport } from './routes/debug/crash'
+import { Route as ProfileMeRouteImport } from './routes/profile/me'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfileMeRoute = ProfileMeRouteImport.update({
-  id: '/profile/me',
-  path: '/profile/me',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DebugCrashRoute = DebugCrashRouteImport.update({
   id: '/debug/crash',
   path: '/debug/crash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileMeRoute = ProfileMeRouteImport.update({
+  id: '/profile/me',
+  path: '/profile/me',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -68,18 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile/me': {
-      id: '/profile/me'
-      path: '/profile/me'
-      fullPath: '/profile/me'
-      preLoaderRoute: typeof ProfileMeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/debug/crash': {
       id: '/debug/crash'
       path: '/debug/crash'
       fullPath: '/debug/crash'
       preLoaderRoute: typeof DebugCrashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/me': {
+      id: '/profile/me'
+      path: '/profile/me'
+      fullPath: '/profile/me'
+      preLoaderRoute: typeof ProfileMeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

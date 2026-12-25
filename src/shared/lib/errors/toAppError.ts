@@ -16,6 +16,6 @@ export function toAppError(error: unknown): AppError {
     return {
       code: 'UNKNOWN',
       message: error instanceof Error ? error.message : 'Неизвестная ошибка',
-    } as AppError
+    }
   }
 }
