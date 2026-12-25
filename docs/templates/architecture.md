@@ -42,6 +42,6 @@ flowchart LR
 
 ## Связанные документы
 
-[Принципы](../architecture/principles.md) · [Обзор приложения](../architecture/overview.md)
+[Принципы](../architecture/principles.md) · [Обзор приложения](../architecture/overview.md) · [Пример L2 для UI](../architecture/styling.md)
 
 ⟨Добавьте относительные ссылки на существующие документы подсистемы. Уточните пути относительно новой страницы.⟩

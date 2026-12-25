@@ -17,7 +17,8 @@ flowchart TD
 правила и значения цветов. [Входной CSS](../../src/app/styles/index.css) подключает Tailwind и
 [токены](../../src/app/styles/tokens.css). [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx)
 переключает класс `dark` на `html`. Например, фон `bg-primary` зависит от `--color-primary`.
-Кнопка не читает тему и не импортирует CSS.
+Кнопка не читает тему и не импортирует CSS. На [карте L1](overview.md#карта-l1) показано,
+где приложение подключает провайдер темы.
 
 ## Где менять стили
 

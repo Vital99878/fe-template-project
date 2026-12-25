@@ -126,6 +126,7 @@ location.reload()
 ## Архитектура
 
 [Обзор приложения](docs/architecture/overview.md) показывает путь от запуска до ответа API и повторного запроса профиля.
+[Стилизация UI](docs/architecture/styling.md) объясняет, где задаются компоновка, варианты кнопок и цвета темы.
 Для описания изменений используйте [принципы Diagram First](docs/architecture/principles.md)
 и [шаблон архитектурного решения](docs/templates/architecture.md).
 
