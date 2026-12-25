@@ -13,6 +13,15 @@
   --color-danger: rgb(220 38 38);
   --color-danger-fg: rgb(255 255 255);
 
+  /* Шапка и стартовый экран сохраняют тёмный фон в обеих темах. */
+  --color-header: var(--color-gray-800);
+  --color-nav: var(--color-gray-900);
+  --color-nav-accent: var(--color-gray-700);
+  --color-nav-active: var(--color-cyan-600);
+  --color-on-dark: var(--color-white);
+  --color-welcome: #282c34;
+  --color-code: #9ab7cd;
+
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
