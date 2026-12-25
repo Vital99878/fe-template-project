@@ -1,0 +1,110 @@
+# Архитектура приложения
+
+Карта показывает, как приложение запускается в браузере и получает данные для `/profile/me`.
+Ниже разобран [повторный запрос после ошибки](#профиль-l2).
+
+## Карта L1
+
+```mermaid
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    padding: 8
+---
+flowchart TD
+    Boot["main.tsx · bootstrap<br/>initApi()"] -->|"DEV и VITE_MSW=on"| Start["startMsw() · virtual:msw<br/>await network.enable()"]
+    Boot -->|иначе| App["App · ThemeProvider<br/>QueryProvider<br/>AppErrorBoundary"]
+    Start -->|перехват включён| App
+    App --> Router["RouterProvider<br/>TanStack Router"]
+    Router -->|"Outlet · /profile/me"| Page["Интерфейс · ProfileMePage"]
+    Page <-->|useApiQuery| Query["TanStack Query<br/>Состояние · QueryClient"]
+    Query <-->|queryFn| Client["request → httpClient<br/>Axios"]
+    Client <-->|без перехвата| Server["Сервер API"]
+    Client <-->|"перехват GET /me"| Mock["MSW · handlers"]
+    Page -.->|api.auth.me| Registry["Typed Endpoint Registry"]
+    Mock -.->|api.auth.me| Registry
+```
+
+**Легенда.** Сплошная стрелка показывает следующий шаг. Двусторонняя — вызов и возврат данных
+или ошибки. Пунктир идёт от потребителя к контракту, который он использует.
+
+В [main.tsx](../../src/main.tsx) вызов `initApi()` подключает [нормализацию ошибок Axios](../../src/shared/api/normalizeError.ts).
+Только при `import.meta.env.DEV && import.meta.env.VITE_MSW === 'on'` приложение динамически
+загружает [модуль MSW](../../src/shared/api/msw/index.ts) и ждёт завершения `startMsw()`.
+[Плагин msw()](../../vite.config.ts) предоставляет `virtual:msw`. Из него [start.ts](../../src/shared/api/msw/start.ts)
+импортирует `network`, регистрирует обработчики через `network.configure()` и дожидается
+`network.enable()` до рендера `App`. См. [схему запуска MSW и сценарии](../msw.md).
+
+При включённых моках на `GET /me` отвечает обработчик MSW. Без перехвата Axios обращается
+к `VITE_API_BASE_URL` или, если адрес не задан, к тому же сайту.
+
+[Страница профиля](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт `api.auth.me` в
+`useApiQuery`. Один контракт задаёт ключ кеша, метод и путь для Axios и
+[правило перехвата MSW](../../src/shared/api/msw/makeHandler.ts). Ответ возвращается через
+Axios и `request` в кеш `QueryClient`. Режим темы хранит [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx),
+состояние меню — [Header](../../src/components/Header.tsx). Как тема влияет на цвета кнопок,
+показано на [схеме стилизации L2](styling.md).
+
+| Блок                        | Ответственность                                                              | Код                                                                                                                                                                      | Проверка                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Запуск                      | Настроить Axios и при включённых моках дождаться MSW перед рендером `App`    | [main.tsx](../../src/main.tsx), [initApi](../../src/app/providers/initApi.ts), [плагин Vite](../../vite.config.ts)                                                       | Вручную сравнить перехват `GET /me` в dev с `VITE_MSW=on` и без него                                                          |
+| Провайдеры                  | Предоставить тему и клиент запросов, перехватить ошибки вне границы маршрута | [App](../../src/app/App.tsx), [QueryProvider](../../src/app/providers/QueryProvider.tsx), [AppErrorBoundary](../../src/app/providers/errorBoundary/AppErrorBoundary.tsx) | [Тема и загрузка профиля](../../src/app.test.tsx)                                                                             |
+| TanStack Router и интерфейс | Выбрать маршрут из дерева и показать страницу в `Outlet`                     | [router](../../src/app/router/router.ts), [корень](../../src/routes/__root.tsx), [маршрут](../../src/routes/profile/me.tsx)                                              | [Меню и переход по ссылке Profile](../../src/app.test.tsx)                                                                    |
+| Состояние                   | Сформировать ключ, выполнить запрос при необходимости и сохранить результат  | [QueryClient](../../src/app/providers/queryClient.ts), [useApiQuery](../../src/shared/api/reactQuery.ts)                                                                 | [Чтение](../../src/test/msw-query.smoke.test.tsx), [инвалидация после PATCH](../../src/test/msw-mutation.invalidate.test.tsx) |
+| Typed Endpoint Registry     | Задать метод, путь, типы параметров и ответа                                 | [Endpoint](../../src/shared/api/endpoint.ts), [реестр](../../src/shared/api/endpoints.ts)                                                                                | [Параметры пути и поиска](../../src/shared/api/__tests__/users.msw.test.ts)                                                   |
+| HTTP-клиент                 | Отправить запрос, вернуть данные или привести ошибку к `AppError`            | [request](../../src/shared/api/request.ts), [httpClient](../../src/shared/api/httpClient.ts), [перехватчик](../../src/shared/api/interceptors.ts)                        | [Преобразование HTTP 500](../../src/test/msw-query.error.test.tsx)                                                            |
+| MSW                         | Выбрать сценарий и вернуть ответ для совпавшего запроса                      | [startMsw](../../src/shared/api/msw/start.ts), [обработчики](../../src/shared/api/msw/handlers.ts), [сценарии](../../src/shared/api/msw/withScenario.ts)                 | [Вручную в браузере](../../README.md#как-проверить-обработку-ошибок)                                                          |
+
+## Профиль L2
+
+```mermaid
+---
+config:
+  flowchart:
+    rankSpacing: 28
+    padding: 8
+---
+flowchart TD
+    Cache["TanStack Query<br/>QueryClient · кеш GET /me"] <-->|useApiQuery| Page["ProfileMePage"]
+    Page -->|query и queryKey| Guard["PageQueryGuard"]
+    Guard -->|pending| Wait["Загрузка…"]
+    Guard -->|success| Data["Показать data.name"]
+    Guard -->|"error · throw с __queryKey"| Boundary["RouteErrorBoundary"]
+    Boundary --> Screen["ErrorScreen"]
+    Screen -->|Повторить| Retry["onRetry"]
+    Retry -->|"1. invalidateQueries"| Cache
+    Retry -->|"2. reset() · повторный рендер"| Page
+```
+
+[ProfileMePage](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт результат хука и ключ
+`['GET', '/me']` в [PageQueryGuard](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx).
+При первой загрузке виден текст «Загрузка…». При успехе `PageQueryGuard` вызывает
+`children(query.data)`, и страница выводит имя из кеша.
+Для запросов в приложении настроена одна автоматическая повторная попытка (`retry: 1`).
+
+При окончательной ошибке `PageQueryGuard` добавляет к ней `__queryKey` и выбрасывает её.
+[RouteErrorBoundary](../../src/app/providers/router/RouteErrorBoundary.tsx) показывает
+[ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx). По кнопке **Повторить**
+обработчик дожидается `invalidateQueries({ queryKey: key, exact: true })`, затем вызывает `reset()`
+у границы маршрута. Страница снова монтируется, и хук повторяет запрос.
+
+### Границы проверки
+
+- В [проекте Vitest `app`](../../vitest.config.ts) тесты работают в jsdom. [Сервер MSW для Node.js](../../src/shared/api/msw/server.ts) получает те же обработчики API, что и браузер. [setup.ts](../../src/test/setup.ts) запускает сервер с `onUnhandledFrame: 'error'` и сбрасывает обработчики, сценарии и данные после каждого теста. [Тест HTTP 500](../../src/test/msw-query.error.test.tsx) проверяет `AppError`, кнопку **Повторить** проверяют [вручную](../../README.md#как-проверить-обработку-ошибок).
+- Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx) в Chromium через Playwright. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW.
+- [useUrlState](../../src/shared/lib/url-state/urlState.ts) использует `useSearchParams` из `react-router-dom`. В текущих маршрутах TanStack Router вызовов этого хука нет.
+
+## Проверки в CI
+
+На PR в `master`, при push в `master` и при ручном запуске [CI](../../.github/workflows/ci.yml)
+проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)
+(`12.30.1`). Зависимости устанавливаются с `--frozen-lockfile`. Только на PR Commitlint
+проверяет диапазон от базового коммита до вершины ветки PR.
+
+Во всех запусках выполняются тест форматтера, `pnpm run check` (lock-файлы, Prettier, ESLint),
+`pnpm run test:app` и `pnpm run build` (Vite и `tsc` с [noEmit](../../tsconfig.json)).
+После установки Chromium CI выполняет `pnpm run test:storybook` и `pnpm run build-storybook`.
+[Команды для локальной проверки](../../README.md#проверки-и-сборка).
+
+[Принципы диаграмм](principles.md) · [Шаблон решения](../templates/architecture.md)
