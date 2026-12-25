@@ -46,6 +46,10 @@ pnpm exec playwright install chromium --only-shell
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
 
+В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
+В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
+Storybook запускается без перехвата запросов MSW.
+
 ## Работа с API и MSW
 
 [Typed Endpoint Registry](src/shared/api/endpoints.ts) описывает метод, путь и типы каждого запроса.
