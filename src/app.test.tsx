@@ -1,29 +1,35 @@
-// @vitest-environment jsdom
-import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { routeTree } from './routeTree.gen'
+
+import { App } from '@/app/App'
 
 vi.mock('@tanstack/react-devtools', () => ({ TanStackDevtools: () => null }))
+vi.mock('@tanstack/react-query-devtools', () => ({ ReactQueryDevtools: () => null }))
 
 afterEach(() => {
-  cleanup()
   vi.unstubAllGlobals()
 })
 
-test('главная страница загружается, меню открывается и закрывается', async () => {
+test('главная страница, меню, переключение темы и профиль с данными MSW', async () => {
   vi.stubGlobal('scrollTo', vi.fn())
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
-  })
-  render(<RouterProvider router={router} />)
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+  render(<App />)
 
   await screen.findByRole('link', { name: 'Learn React' })
   const menu = screen.getByRole('complementary')
-  expect(menu.classList).toContain('-translate-x-full')
+  expect(menu).toHaveClass('-translate-x-full')
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
-  expect(menu.classList).toContain('translate-x-0')
+  expect(menu).toHaveClass('translate-x-0')
   fireEvent.click(screen.getByRole('button', { name: 'Close menu' }))
-  expect(menu.classList).toContain('-translate-x-full')
+  expect(menu).toHaveClass('-translate-x-full')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+  fireEvent.click(screen.getByRole('link', { name: 'Profile' }))
+  expect(await screen.findByText('Виталий')).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/profile/me')
 })
