@@ -19,6 +19,7 @@ export default [
       'scripts/**',
       '.husky/**',
       'dist/**',
+      'storybook-static/**',
     ],
   },
   ...tanstackConfig, // React Hooks
