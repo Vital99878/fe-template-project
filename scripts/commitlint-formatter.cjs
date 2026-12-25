@@ -19,29 +19,38 @@ const requireTicket = rules['ticket-required'][0] === 2
 const allowedScopes = rules['scope-enum'][2]
 
 module.exports = function format(report = {}) {
-  const results = Array.isArray(report.results) ? report.results : []
-  const hasProblems = results.some(
-    (r) => (r.errors && r.errors.length) || (r.warnings && r.warnings.length),
-  )
-  if (!hasProblems) return ''
+  const lines = []
+  let hasErrors = false
 
-  let out = ''
-  for (const r of results) {
-    const input = r?.input ?? ''
-    out += `⧗   Введено: ${input}\n`
-    out += `✖   Сообщение коммита не соответствует требуемому формату.\n\n`
+  for (const { input, errors = [], warnings = [] } of report.results ?? []) {
+    if (!errors.length && !warnings.length) continue
 
-    const prefix = requireTicket ? '<КЛЮЧ> ' : ''
-    out += requireTicket
-      ? 'Ключ задачи обязателен.\n'
-      : 'Ключ задачи необязателен. По умолчанию пишите без ключа.\n'
-    out += 'Если указываете ключ, используйте реальный код проекта и номер задачи через дефис.\n'
-    out += `  ${prefix}<тип>(<scope>): <краткое описание>\n`
-    out += `  ${prefix}fix(api): исправить обработку ошибки\n\n`
-    out += `Типы: ${ALLOWED_TYPES.join(', ')}\n`
-    out += `Scope (если указан): ${allowedScopes.join(', ')}\n`
-    out += `Заголовок до ${rules['header-max-length'][2]} символов.\n\n`
+    const header = input?.split(/\r?\n/, 1)[0] || '(пустой заголовок)'
+    lines.push(`⧗   ${header}`)
+    for (const error of errors) {
+      hasErrors = true
+      lines.push(`✖   Ошибка [${error.name}] ${error.message}`)
+    }
+    for (const warning of warnings) {
+      lines.push(`⚠   Предупреждение [${warning.name}] ${warning.message}`)
+    }
+    lines.push('')
   }
 
-  return out
+  if (hasErrors) {
+    const prefix = requireTicket ? '<КЛЮЧ> ' : ''
+    lines.push(
+      requireTicket
+        ? 'Ключ задачи обязателен.'
+        : 'Ключ задачи необязателен. По умолчанию пишите без ключа.',
+      'Если указываете ключ, используйте реальный код проекта и номер задачи через дефис.',
+      `  ${prefix}<тип>(<scope>): <краткое описание>`,
+      `Типы: ${ALLOWED_TYPES.join(', ')}`,
+      `Scope (если указан): ${allowedScopes.join(', ')}`,
+      `Заголовок до ${rules['header-max-length'][2]} символов.`,
+      '',
+    )
+  }
+
+  return lines.join('\n')
 }
