@@ -7,18 +7,24 @@ import { initApi } from '@/app/providers/initApi'
 
 import { resetMswState } from '@/shared/api/msw'
 
+import { resetMockConfig } from '../shared/api/msw/mockConfig'
 import { server } from '../shared/api/msw/server'
+
+function resetMocks() {
+  resetMockConfig()
+  resetMswState()
+}
 
 beforeAll(() => {
   initApi()
-  resetMswState()
-  server.listen({ onUnhandledRequest: 'error' })
+  resetMocks()
+  server.listen({ onUnhandledFrame: 'error' })
 })
 
 afterEach(() => {
   cleanup()
   server.resetHandlers()
-  resetMswState()
+  resetMocks()
 })
 
 afterAll(() => server.close())

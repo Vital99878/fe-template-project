@@ -69,6 +69,11 @@ const user = await request(api.users.byId, { path: { id: '1' } })
 [обработчики MSW](src/shared/api/msw/handlers.ts) и тест по примеру
 [поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
 
+При `VITE_MSW=on` в режиме разработки [плагин MSW 3 для Vite](vite.config.ts) предоставляет
+`virtual:msw`. Приложение [включает перехват](src/shared/api/msw/start.ts) до первого рендера.
+Генерировать файл воркера вручную не нужно. Тесты приложения используют отдельный
+[сервер MSW для Node.js](src/shared/api/msw/server.ts).
+
 ### Как проверить обработку ошибок
 
 В режиме разработки при `VITE_MSW=on` откройте консоль браузера на странице профиля.
@@ -83,7 +88,7 @@ location.reload()
 Список сценариев доступен в `window.__msw.scenario`. Подробнее о работе моков читайте в
 [инструкции MSW](docs/msw.md).
 
-Для работы с реальным сервером задайте `VITE_MSW=off` и `VITE_API_BASE_URL` в `.env.local`,
+Для работы с реальным сервером задайте `VITE_MSW=off` и `VITE_API_BASE_URL` в `.env.development.local`,
 затем перезапустите Vite. В production MSW не запускается. Укажите адрес API перед сборкой
 или настройте сервер для обработки запросов по относительным путям, включая `GET /me`.
 
