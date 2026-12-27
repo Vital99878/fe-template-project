@@ -3,15 +3,15 @@ import { cx } from '@/shared/lib/cx'
 const base = 'inline-flex items-center gap-1 rounded-sm transition-colors'
 
 const variants = {
-  default: 'text-link',
+  default: 'text-link visited:text-link-visited hover:text-link-hover',
   onDark: 'text-link-on-dark hover:text-on-dark outline-on-dark',
   muted: 'text-muted hover:text-fg',
-  danger: 'text-danger',
+  danger: 'text-danger-text',
 }
 
 const sizes = {
-  sm: 'text-sm',
-  md: 'text-sm',
+  sm: 'text-ui',
+  md: 'text-ui',
 }
 
 const underlines = {

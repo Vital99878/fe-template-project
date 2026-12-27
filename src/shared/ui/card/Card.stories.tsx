@@ -23,7 +23,7 @@ export default meta
 function Example() {
   return (
     <Card className="grid gap-4 p-5">
-      <h2 id="profile" className="font-semibold">
+      <h2 id="profile" className="font-heading">
         Профиль
       </h2>
       <div className="flex flex-wrap gap-3">

@@ -38,22 +38,22 @@ export function Field({ label, hint, error, required, children, className }: Pro
   return (
     <div className={cx('space-y-1', className)}>
       {label ? (
-        <label htmlFor={id} className="text-fg text-sm font-medium">
+        <label htmlFor={id} className="text-ui font-label">
           {label}
-          {required ? <span className="text-danger ml-1">*</span> : null}
+          {required ? <span className="text-danger-text ml-1">*</span> : null}
         </label>
       ) : null}
 
       {control}
 
       {hint ? (
-        <div id={hintId} className="text-muted text-xs">
+        <div id={hintId} className="text-muted text-caption">
           {hint}
         </div>
       ) : null}
 
       {error ? (
-        <div id={errorId} className="text-danger text-xs">
+        <div id={errorId} className="text-danger-text text-caption">
           {error}
         </div>
       ) : null}

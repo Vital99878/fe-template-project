@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 
 import { cx } from '@/shared/lib/cx'
 import { toAppError } from '@/shared/lib/errors/toAppError'
+import { buttonClasses } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 
-const retry =
-  'rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg transition hover:opacity-90'
+const retry = buttonClasses({ size: 'sm' })
 
 type InlineErrorProps = {
   error: unknown
@@ -30,16 +30,16 @@ export function InlineError({
   return (
     <Card role="alert" className={cx('p-4', className)}>
       <div className="flex items-start gap-3">
-        <div className="text-danger mt-0.5 shrink-0">
-          <AlertTriangle className="h-5 w-5" />
+        <div className="bg-danger-bg text-danger-text border-danger-border shrink-0 rounded-sm border p-1">
+          <AlertTriangle className="size-icon-md" />
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium">{title}</div>
-          <div className="text-card-fg/90 mt-1 text-sm">{e.message}</div>
+          <div className="text-ui font-label">{title}</div>
+          <div className="text-ui mt-1">{e.message}</div>
 
           {showMeta ? (
-            <div className="text-muted mt-2 space-y-1 text-xs">
+            <div className="text-muted text-caption mt-2 space-y-1">
               {e.status != null ? <div>HTTP: {e.status}</div> : null}
               <div>code: {e.code}</div>
               {e.requestId ? <div>requestId: {e.requestId}</div> : null}

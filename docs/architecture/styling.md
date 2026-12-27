@@ -4,22 +4,24 @@
 flowchart TD
     B["Button"] --> F["buttonClasses(options)"]
     L["LinkAsButton"] --> F
+    E["Действия на экранах ошибок"] --> F
     F --> C["cx"]
     B -->|содержимое| C
     B -.->|className| DOM["Элемент в браузере"]
     L -.->|className| DOM
+    E -.->|className| DOM
     CSS["index.css · Tailwind"] -.->|правила классов| DOM
-    T["tokens.css · @theme"] -.->|CSS-переменные| DOM
+    T["tokens/index.css · роли"] -.->|CSS-переменные| DOM
     M["index.html · ThemeProvider"] -.->|html.dark| T
     S["Декоратор Storybook"] -.->|html.dark в iframe| T
 ```
 
 Сплошные стрелки — вызовы TypeScript. Пунктир показывает, как браузер получает классы,
 правила и значения цветов. [Входной CSS](../../src/app/styles/index.css) подключает Tailwind и
-[токены](../../src/app/styles/tokens.css). Класс `dark` на `html` задаёт [ранний скрипт](../../index.html),
+[токены](../../src/app/styles/tokens/index.css) и [базовые стили](../../src/app/styles/base.css). Класс `dark` на `html` задаёт [ранний скрипт](../../index.html),
 затем его обновляет [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx).
 В Storybook ту же роль выполняет [декоратор превью](../../.storybook/preview.ts).
-Как меняется палитра, показано на [схеме темизации L2](theming.md).
+Выбор режима показан на [схеме темизации L2](theming.md), путь от шкал до компонентов — в [Foundations](foundations.md).
 Например, фон `bg-primary` зависит от `--color-primary`.
 Кнопка не читает тему и не импортирует CSS. На [карте L1](overview.md#карта-l1) показано,
 где приложение подключает провайдер темы.
@@ -36,7 +38,7 @@ flowchart TD
   классов, чтобы Tailwind мог их обнаружить.
 - [Общий cx](../../src/shared/lib/cx.ts) соединяет строки и пропускает `false`, `null`, `undefined`.
   Сохраняйте внешний `className`. Сложный `rootClass` вычисляйте до `return`.
-  Выбирайте высоту через `size` или `uiSize` — `cx` оставит и `h-8`, и `h-10`, если передать оба.
+  Выбирайте высоту через `size` или `uiSize` — `cx` оставит и `h-control-sm`, и `h-control-md`, если передать оба.
 - Для цветов выбирайте семантические пары, например `bg-card text-card-fg`. Сложные селекторы,
   анимации и перестроение сетки можно вынести в соседний `.module.css`.
   Общие стили и токены остаются в [src/app/styles](../../src/app/styles).
@@ -73,8 +75,10 @@ const content = 'inline-flex max-w-full min-w-0 items-center justify-center gap-
 
 [Button](../../src/shared/ui/button/Button.tsx) и [LinkAsButton](../../src/shared/ui/button/LinkAsButton.tsx)
 используют [buttonClasses](../../src/shared/ui/button/buttonClasses.ts).
+Ту же функцию вызывают [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx),
+[InlineError](../../src/shared/ui/Inline-error/InlineError.tsx) и [NotFoundScreen](../../src/app/providers/router/NotFoundScreen.tsx).
 Например, для нового варианта `outline` добавьте в `variants` строку
-`outline: 'border border-border bg-transparent text-fg hover:bg-border/30'`.
+`outline: 'border border-border-strong bg-transparent text-fg hover:bg-accent hover:text-accent-fg active:bg-accent-hover'`.
 Тип `ButtonVariant` расширится автоматически. Это пример будущего варианта.
 Добавьте его в [Matrix](../../src/shared/ui/button/Button.stories.tsx) и проверьте обе темы.
 

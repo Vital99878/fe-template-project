@@ -25,6 +25,6 @@ it('сохраняет классы секций, размеры скелето�
   expect(placeholder).toHaveClass('h-4', 'w-32', 'animate-pulse')
   expect(placeholder.parentElement).toHaveClass('grid')
   const spinner = screen.getByRole('status', { name: 'Загрузка' })
-  expect(spinner).toHaveClass('h-6', 'w-6', 'shrink-0')
+  expect(spinner).toHaveClass('size-icon-lg', 'shrink-0')
   expect(spinner.parentElement).toHaveClass('justify-end', 'border-t')
 })

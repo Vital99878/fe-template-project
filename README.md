@@ -38,20 +38,21 @@ pnpm dev
 pnpm exec playwright install chromium --only-shell
 ```
 
-| Команда                                             | Что делает                                                                            |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                    |
-| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint                        |
-| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                        |
-| `pnpm test`                                         | Запускает оба проекта Vitest                                                          |
-| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                        |
-| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                                         |
-| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                                         |
-| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения                                    |
-| `pnpm storybook`                                    | Открывает Storybook на порту 6006                                                     |
-| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`                                   |
-| `node --test scripts/theme.browser.test.mjs`        | После обеих сборок проверяет в Chromium раннюю тему, контраст, Tab и панель Storybook |
-| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                                         |
+| Команда                                             | Что делает                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                     |
+| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint                         |
+| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                         |
+| `pnpm test`                                         | Запускает оба проекта Vitest                                                           |
+| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                         |
+| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                                          |
+| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                                          |
+| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения                                     |
+| `pnpm storybook`                                    | Открывает Storybook на порту 6006                                                      |
+| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`                                    |
+| `node --test scripts/theme.browser.test.mjs`        | После обеих сборок проверяет в Chromium раннюю тему, контраст, Tab и панель Storybook  |
+| `node --test scripts/foundations.browser.test.mjs`  | После обеих сборок проверяет роли, контраст, размеры, состояния и адаптивность витрины |
+| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                                          |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
@@ -61,6 +62,7 @@ pnpm exec playwright install chromium --only-shell
 Переключите Light/Dark в панели и откройте [Card/Theme](src/shared/ui/card/Card.stories.tsx)
 для проверки ссылок и полей. Storybook запускается без перехвата запросов MSW.
 Выбор [темы превью](docs/architecture/theming.md#storybook) не меняет режим приложения.
+В [Foundations → Colors](docs/architecture/foundations.md#витрина-storybook) сравните вычисленные цвета и допустимые пары текста и фона.
 
 ### Что проверяет CI
 
@@ -131,8 +133,10 @@ location.reload()
 
 [Обзор приложения](docs/architecture/overview.md) показывает путь от запуска до ответа API и повторного запроса профиля.
 [Стилизация UI](docs/architecture/styling.md) объясняет, где задаются компоновка, варианты кнопок и цвета темы.
-[Темизация и дизайн-токены](docs/architecture/theming.md) показывают, как сменить палитру в одном CSS-файле
-и использовать `bg-card text-card-fg` или `bg-primary text-primary-fg` без вызова `useTheme()`.
+[Темизация](docs/architecture/theming.md) описывает выбор режима до и после запуска React.
+[Foundations](docs/architecture/foundations.md) показывает, как настроить палитру, шрифты и размеры
+в [каталоге токенов](src/app/styles/tokens/index.css). Компонентам достаточно классов
+`bg-card text-card-fg` или `bg-primary text-primary-fg` без вызова `useTheme()`.
 Для описания изменений используйте [принципы Diagram First](docs/architecture/principles.md)
 и [шаблон архитектурного решения](docs/templates/architecture.md).
 

@@ -1,0 +1,21 @@
+@theme static {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans',
+    'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-mono: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+
+  --text-heading: var(--text-xl);
+  --text-heading--line-height: var(--text-xl--line-height);
+  --text-body: var(--text-base);
+  --text-body--line-height: var(--text-base--line-height);
+  --text-ui: var(--text-sm);
+  --text-ui--line-height: var(--text-sm--line-height);
+  --text-caption: var(--text-xs);
+  --text-caption--line-height: var(--text-xs--line-height);
+  --text-display: calc(0.625rem + 2vmin);
+  --text-display--line-height: 1.5;
+
+  --font-weight-body: var(--font-weight-normal);
+  --font-weight-heading: var(--font-weight-semibold);
+  --font-weight-label: var(--font-weight-medium);
+}

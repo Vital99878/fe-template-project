@@ -3,9 +3,9 @@ import { cx } from '@/shared/lib/cx'
 import { controlBase, controlBorder } from '../controlStyles'
 
 const sizes = {
-  sm: 'min-h-[80px] px-3 py-2 text-sm',
-  md: 'min-h-[96px] px-3 py-2.5 text-sm',
-  lg: 'min-h-[120px] px-4 py-3 text-base',
+  sm: 'min-h-20 px-3 py-2 text-ui',
+  md: 'min-h-24 px-3 py-2.5 text-ui',
+  lg: 'min-h-30 px-4 py-3 text-body',
 }
 
 export type TextareaSize = keyof typeof sizes

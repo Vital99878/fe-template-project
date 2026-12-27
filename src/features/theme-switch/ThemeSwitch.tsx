@@ -8,8 +8,8 @@ const modes: Array<{ mode: ThemeMode; label: string }> = [
   { mode: 'dark', label: 'Dark' },
 ]
 
-const group = 'inline-flex gap-1 rounded-md border border-border bg-card p-1 shadow-sm'
-const option = 'rounded-sm px-3 py-1.5 text-sm transition'
+const group = 'inline-flex gap-1 rounded-md border border-border bg-surface-raised p-1 shadow-sm'
+const option = 'rounded-sm px-3 py-1.5 text-ui transition'
 
 export function ThemeSwitch() {
   const { mode, setMode } = useTheme()
@@ -20,7 +20,9 @@ export function ThemeSwitch() {
         const active = value === mode
         const optionClass = cx(
           option,
-          active ? 'bg-primary text-primary-fg' : 'text-card-fg hover:bg-border/70',
+          active
+            ? 'bg-selected text-selected-fg'
+            : 'text-surface-fg hover:bg-accent hover:text-accent-fg active:bg-accent-hover',
         )
         return (
           <button

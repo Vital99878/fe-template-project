@@ -1,17 +1,17 @@
 import { Link } from '@tanstack/react-router'
 
+import { buttonClasses } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 
-const homeAction =
-  'inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-fg transition hover:opacity-90'
+const homeAction = buttonClasses()
 
 export function NotFoundScreen() {
   return (
     <div className="bg-bg text-fg min-h-dvh">
       <div className="mx-auto max-w-2xl p-6">
         <Card className="p-6">
-          <h1 className="text-xl font-semibold">Страница не найдена</h1>
-          <p className="text-muted mt-2 text-sm">
+          <h1 className="text-heading font-heading">Страница не найдена</h1>
+          <p className="text-muted text-ui mt-2">
             Похоже, такого адреса нет. Проверь URL или вернись на главную.
           </p>
 
