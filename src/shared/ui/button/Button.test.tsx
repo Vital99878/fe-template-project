@@ -8,6 +8,8 @@ import {
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { AppLink } from '@/shared/ui/link'
+
 import { Button, LinkAsButton } from './index'
 
 afterEach(() => {
@@ -122,4 +124,33 @@ it('кнопка не вызывает действие при повторно�
   )
   fireEvent.click(button)
   expect(click).toHaveBeenCalledTimes(1)
+})
+
+it('отключает внешний адрес при блокировке и загрузке', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  const click = vi.fn()
+  const routeTree = createRootRoute({
+    component: () => (
+      <>
+        <AppLink disabled to="https://example.org/help" onClick={click}>
+          Помощь
+        </AppLink>
+        <LinkAsButton isLoading to="https://example.org/file" onClick={click}>
+          Файл
+        </LinkAsButton>
+      </>
+    ),
+  })
+  const history = createMemoryHistory({ initialEntries: ['/'] })
+  const router = createRouter({ routeTree, history })
+  render(<RouterProvider router={router} />)
+  const links = await screen.findAllByRole('link')
+  expect(links).toHaveLength(2)
+  for (const link of links) {
+    expect(link).not.toHaveAttribute('href')
+    expect(link).not.toHaveAttribute('aria-current')
+    expect(link).toHaveAttribute('aria-disabled', 'true')
+    expect(fireEvent.click(link)).toBe(false)
+  }
+  expect(click).not.toHaveBeenCalled()
 })

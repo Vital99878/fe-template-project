@@ -3,6 +3,7 @@ import type React from 'react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/shared/lib/cx'
+import { linkDestination } from '@/shared/ui/link'
 import { Spinner } from '@/shared/ui/spinner'
 
 import type { ButtonSize, ButtonVariant } from './buttonClasses'
@@ -52,6 +53,7 @@ export function LinkAsButton({
     <Link
       {...rest}
       disabled={isDisabled}
+      {...linkDestination(rest, isDisabled)}
       aria-busy={isLoading || rest['aria-busy']}
       onClick={(e) => {
         if (isDisabled) {

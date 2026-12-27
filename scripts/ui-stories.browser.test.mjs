@@ -103,6 +103,7 @@ test('Actions · кнопка выполняет действие, ссылки 
       await checkText(blocked)
       assert.equal(await blocked.getAttribute('aria-disabled'), 'true')
       assert.equal(await blocked.getAttribute('href'), null)
+      assert.equal(await blocked.getAttribute('aria-current'), null)
       assert.equal(await blocked.getAttribute('tabindex'), '-1')
       assert.ok(
         await blocked.evaluate(

@@ -3,6 +3,7 @@ import type React from 'react'
 
 import type { LinkSize, LinkUnderline, LinkVariant } from './linkClasses'
 import { linkClasses } from './linkClasses'
+import { linkDestination } from './linkDestination'
 
 type RouterLinkProps = React.ComponentProps<typeof Link>
 
@@ -30,6 +31,7 @@ export function AppLink({
       {...rest}
       className={rootClass}
       disabled={disabled}
+      {...linkDestination(rest, disabled)}
       tabIndex={disabled ? -1 : tabIndex}
       onClick={
         disabled
