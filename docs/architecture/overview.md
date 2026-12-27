@@ -97,8 +97,9 @@ flowchart TD
 
 ## Проверки в CI
 
-На PR в `master`, при push в `master` и при ручном запуске [CI](../../.github/workflows/ci.yml)
-проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)
+[CI](../../.github/workflows/ci.yml) запускается для PR в `master` и `development`,
+при push в эти ветки и вручную через `workflow_dispatch`.
+CI проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)
 (`12.30.1`). Зависимости устанавливаются с `--frozen-lockfile`. Только на PR Commitlint
 проверяет диапазон от базового коммита до вершины ветки PR.
 

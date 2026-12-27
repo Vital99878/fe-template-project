@@ -61,8 +61,9 @@ Storybook запускается без перехвата запросов MSW.
 
 ### Что проверяет CI
 
-[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master`, при push в `master`
-и вручную. На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
+[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master` и `development`,
+при push в эти ветки и вручную через `workflow_dispatch`.
+На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
 После сверки версий CI один раз выполняет `pnpm install --frozen-lockfile`.
 
 Только на PR Commitlint проверяет диапазон от базового коммита до вершины ветки.
