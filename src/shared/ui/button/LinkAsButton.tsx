@@ -2,6 +2,9 @@ import { Link } from '@tanstack/react-router'
 import type React from 'react'
 import type { ReactNode } from 'react'
 
+import { cx } from '@/shared/lib/cx'
+import { Spinner } from '@/shared/ui/spinner'
+
 import type { ButtonSize, ButtonVariant } from './buttonClasses'
 import { buttonClasses } from './buttonClasses'
 
@@ -33,6 +36,9 @@ export function LinkAsButton({
 }: Props) {
   const isDisabled = disabled || isLoading
 
+  const hidden = isLoading && 'opacity-0'
+  const icon = cx('shrink-0', hidden)
+  const label = cx('min-w-0 truncate', hidden)
   const rootClass = buttonClasses({
     variant,
     size,
@@ -45,6 +51,8 @@ export function LinkAsButton({
   return (
     <Link
       {...rest}
+      disabled={isDisabled}
+      aria-busy={isLoading || rest['aria-busy']}
       onClick={(e) => {
         if (isDisabled) {
           e.preventDefault()
@@ -59,12 +67,12 @@ export function LinkAsButton({
     >
       {(state) => (
         <>
-          {leftIcon ? <span className="shrink-0">{leftIcon}</span> : null}
-          <span className="min-w-0">
+          {leftIcon ? <span className={icon}>{leftIcon}</span> : null}
+          <span className={label}>
             {typeof children === 'function' ? children(state) : children}
           </span>
-          {rightIcon ? <span className="shrink-0">{rightIcon}</span> : null}
-          {isLoading ? <span className="sr-only">Loading</span> : null}
+          {rightIcon ? <span className={icon}>{rightIcon}</span> : null}
+          {isLoading ? <Spinner className="absolute" uiSize="sm" /> : null}
         </>
       )}
     </Link>

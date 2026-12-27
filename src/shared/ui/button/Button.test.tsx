@@ -92,9 +92,34 @@ it.each([
       cursor,
     )
     expect(link).toHaveAttribute('aria-disabled', 'true')
+    expect(link).not.toHaveAttribute('href')
+    if (isLoading) {
+      expect(link).toHaveAttribute('aria-busy', 'true')
+      expect(screen.getByRole('status')).toBeInTheDocument()
+    }
     expect(link).toHaveAttribute('tabindex', '-1')
     expect(fireEvent.click(link)).toBe(false)
     expect(click).not.toHaveBeenCalled()
     expect(history.location.pathname).toBe('/')
   },
 )
+
+it('кнопка не вызывает действие при повторном нажатии во время загрузки или блокировки', () => {
+  const click = vi.fn()
+  const { rerender } = render(<Button onClick={click}>Далее</Button>)
+  const button = screen.getByRole('button')
+  fireEvent.click(button)
+  rerender(
+    <Button onClick={click} isLoading>
+      Далее
+    </Button>,
+  )
+  fireEvent.click(button)
+  rerender(
+    <Button onClick={click} disabled>
+      Далее
+    </Button>,
+  )
+  fireEvent.click(button)
+  expect(click).toHaveBeenCalledTimes(1)
+})

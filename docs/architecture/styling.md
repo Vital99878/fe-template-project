@@ -7,6 +7,7 @@ flowchart TD
     E["Действия на экранах ошибок"] --> F
     F --> C["cx"]
     B -->|содержимое| C
+    L -->|содержимое| C
     B -.->|className| DOM["Элемент в браузере"]
     L -.->|className| DOM
     E -.->|className| DOM

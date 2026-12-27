@@ -53,3 +53,53 @@ test('Forms · нативные атрибуты, ошибка, описание
     await checkText(notes)
   })
 })
+
+test('Actions · кнопка выполняет действие, ссылки меняют маршрут только в доступном состоянии', async (t) => {
+  await verifyStory(t, 'actions-links--navigation', async (page) => {
+    const action = page.getByRole('button', { name: 'Добавить' })
+    await checkControl(page, action)
+    await page.keyboard.press('Enter')
+    await page.getByText('Добавлено · 1').waitFor()
+    const link = (name) => page.getByRole('link', { name })
+    for (const name of [
+      'Профиль',
+      'Настройки',
+      'Черновик',
+      'Корзина',
+      /История изменений/,
+      'Помощь',
+      'Подробности',
+      'Ошибки',
+      'Руководство',
+    ]) {
+      const current = link(name)
+      await checkControl(page, current)
+      if (name === 'Профиль' || name === 'Помощь') {
+        await page.keyboard.press('Enter')
+        await page.locator('a[aria-current="page"]').filter({ hasText: name }).waitFor()
+        assert.equal(await current.getAttribute('aria-current'), 'page')
+      }
+    }
+    const label = page.getByText(/История изменений/)
+    assert.ok(
+      await label.evaluate(
+        (el) => el.clientWidth < el.scrollWidth && getComputedStyle(el).textOverflow === 'ellipsis',
+      ),
+    )
+    for (const name of ['Команда', 'Отчёты', 'Закрытый раздел']) {
+      const blocked = link(name)
+      await checkText(blocked)
+      assert.equal(await blocked.getAttribute('aria-disabled'), 'true')
+      assert.equal(await blocked.getAttribute('href'), null)
+      assert.equal(await blocked.getAttribute('tabindex'), '-1')
+      assert.ok(
+        await blocked.evaluate(
+          (el) => !el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })),
+        ),
+      )
+    }
+    assert.equal(await link('Отчёты').getAttribute('aria-busy'), 'true')
+    await link('Отчёты').getByRole('status').waitFor()
+    assert.equal(await link('Помощь').getAttribute('aria-current'), 'page')
+  })
+})

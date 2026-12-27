@@ -25,6 +25,7 @@ flowchart LR
     B --> V
     B --> Spin["Spinner"]
     L["LinkAsButton"] --> V
+    L --> Spin
     Home["Главная"] --> A["AppLink"]
     H -.-> T["Роли Foundations"]
     F -.-> T
@@ -86,6 +87,11 @@ flowchart TD
 приоритет над одноимённым атрибутом поля. При ошибке `aria-invalid` получает значение `true`,
 без сообщения сохраняется атрибут контрола. См. [Forms](../../src/stories/Forms.stories.tsx)
 и [тесты поля](../../src/shared/ui/field/Field.test.tsx).
+
+У [действий](../../src/stories/Actions.stories.tsx) загрузка блокирует повторную активацию.
+Button использует нативный `disabled`. Для LinkAsButton и AppLink блокировка передаётся
+маршрутизатору. Недоступная ссылка сохраняет роль, исключается из Tab и не имеет `href`.
+При загрузке Button и LinkAsButton сохраняют место подписи, выставляют `aria-busy` и показывают Spinner.
 
 Закрытая панель исключена из навигации и взаимодействия через `inert`. Кнопка сообщает состояние через `aria-expanded` и ссылается на панель через `aria-controls`. При переходе за границу раскрытой панели клавиша Tab или Shift+Tab продолжает обычную навигацию.
 
