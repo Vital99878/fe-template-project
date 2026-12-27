@@ -8,6 +8,9 @@ vi.mock('@tanstack/react-query-devtools', () => ({ ReactQueryDevtools: () => nul
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  localStorage.removeItem('theme:mode')
+  document.documentElement.classList.remove('dark')
+  delete document.documentElement.dataset.theme
 })
 
 test('главная страница, меню, переключение темы и профиль с данными MSW', async () => {

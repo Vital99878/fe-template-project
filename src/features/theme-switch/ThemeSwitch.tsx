@@ -1,7 +1,6 @@
-import type { ThemeMode } from '@/app/providers/theme/index'
-import { useTheme } from '@/app/providers/theme/index'
-
 import { cx } from '@/shared/lib/cx'
+import type { ThemeMode } from '@/shared/lib/theme'
+import { useTheme } from '@/shared/lib/theme'
 
 const modes: Array<{ mode: ThemeMode; label: string }> = [
   { mode: 'system', label: 'System' },

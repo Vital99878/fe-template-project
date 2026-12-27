@@ -10,13 +10,15 @@ flowchart TD
     L -.->|className| DOM
     CSS["index.css · Tailwind"] -.->|правила классов| DOM
     T["tokens.css · @theme"] -.->|CSS-переменные| DOM
-    M["ThemeProvider"] -.->|html.dark| T
+    M["index.html · ThemeProvider"] -.->|html.dark| T
 ```
 
 Сплошные стрелки — вызовы TypeScript. Пунктир показывает, как браузер получает классы,
 правила и значения цветов. [Входной CSS](../../src/app/styles/index.css) подключает Tailwind и
-[токены](../../src/app/styles/tokens.css). [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx)
-переключает класс `dark` на `html`. Например, фон `bg-primary` зависит от `--color-primary`.
+[токены](../../src/app/styles/tokens.css). Класс `dark` на `html` задаёт [ранний скрипт](../../index.html),
+затем его обновляет [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx).
+Как меняется палитра, показано на [схеме темизации L2](theming.md).
+Например, фон `bg-primary` зависит от `--color-primary`.
 Кнопка не читает тему и не импортирует CSS. На [карте L1](overview.md#карта-l1) показано,
 где приложение подключает провайдер темы.
 
