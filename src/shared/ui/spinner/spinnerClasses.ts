@@ -1,11 +1,11 @@
 import { cx } from '@/shared/lib/cx'
 
-const base = 'inline-block animate-spin rounded-full border border-border border-t-transparent'
+const base = 'inline-block animate-spin rounded-full border border-current border-t-transparent'
 
 const sizes = {
-  sm: 'h-4 w-4',
-  md: 'h-5 w-5',
-  lg: 'h-6 w-6',
+  sm: 'size-icon-sm',
+  md: 'size-icon-md',
+  lg: 'size-icon-lg',
 }
 
 export type SpinnerSize = keyof typeof sizes

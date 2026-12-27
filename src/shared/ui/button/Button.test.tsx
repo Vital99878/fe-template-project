@@ -19,7 +19,7 @@ it('по умолчанию использует primary, md и сохраняе
 
   const button = screen.getByRole('button', { name: 'Сохранить' })
   expect(button).toHaveAttribute('type', 'button')
-  expect(button).toHaveClass('bg-primary', 'h-10', 'active:translate-y-px', 'self-end')
+  expect(button).toHaveClass('bg-primary', 'h-control-md', 'active:translate-y-px', 'self-end')
   expect(button).not.toHaveClass('w-full')
   expect(button).toBeEnabled()
 })
@@ -44,7 +44,7 @@ it('при загрузке сохраняет содержимое и блок�
   const button = screen.getByRole('button')
   expect(button).toBeDisabled()
   expect(button).toHaveAttribute('aria-busy', 'true')
-  expect(button).toHaveClass('bg-danger', 'h-12', 'w-full', 'cursor-wait')
+  expect(button).toHaveClass('bg-danger', 'h-control-lg', 'w-full', 'cursor-wait')
   expect(button).not.toHaveClass('cursor-not-allowed')
   expect(button).not.toHaveClass('active:translate-y-px')
   expect(button).toHaveTextContent('←Удалить→')
@@ -85,7 +85,12 @@ it.each([
     render(<RouterProvider router={router} />)
 
     const link = await screen.findByRole('link', { name: /Профиль/ })
-    expect(link).toHaveClass('bg-card', 'h-8', 'self-start', cursor)
+    expect(link).toHaveClass(
+      isLoading ? 'bg-secondary' : 'bg-disabled',
+      'h-control-sm',
+      'self-start',
+      cursor,
+    )
     expect(link).toHaveAttribute('aria-disabled', 'true')
     expect(link).toHaveAttribute('tabindex', '-1')
     expect(fireEvent.click(link)).toBe(false)

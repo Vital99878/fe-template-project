@@ -28,6 +28,9 @@
 ### Стилизация
 
 Следуйте [правилам стилизации UI](../../../docs/architecture/styling.md).
+Выбирайте пары из [Foundations](../../../docs/architecture/foundations.md).
+Карточка использует `bg-card text-card-fg`, поле — `bg-field text-field-fg`,
+вторичная кнопка — `bg-secondary text-secondary-fg`. Сверяйте обе темы и клавиатурный фокус.
 Оставляйте компоновку в JSX. Варианты и состояния собирайте из типизированных таблиц
 через общий `cx`. Например, `Button` и `LinkAsButton` используют одну функцию `buttonClasses`.
 

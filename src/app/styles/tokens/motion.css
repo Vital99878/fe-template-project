@@ -1,0 +1,27 @@
+@theme static {
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+  --animate-orbit: spin 20s linear infinite;
+  --animate-pulse: skeleton 2s var(--ease-in-out) infinite;
+
+  @keyframes skeleton {
+    50% {
+      opacity: var(--opacity-pulse);
+    }
+  }
+}
+
+:root {
+  --duration-panel: 300ms;
+  --ease-panel: var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --default-transition-duration: 0s;
+    --duration-panel: 0s;
+    --animate-spin: none;
+    --animate-orbit: none;
+    --animate-pulse: none;
+  }
+}

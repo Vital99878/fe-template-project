@@ -1,0 +1,7 @@
+:root {
+  --z-nav: 50;
+  --z-overlay: 60;
+  --z-dialog: 70;
+  --z-popover: 80;
+  --z-toast: 90;
+}

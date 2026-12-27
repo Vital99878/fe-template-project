@@ -45,7 +45,7 @@ type Props<TData> = {
  *     <PageQueryGuard
  *       query={q}
  *       queryKey={key}
- *       loading={<div className="p-6 text-sm text-muted">Загрузка…</div>}
+ *       loading={<div className="p-6 text-ui text-muted">Загрузка…</div>}
  *     >
  *       {(data) => <div className="text-fg">Привет, {data.name}</div>}
  *     </PageQueryGuard>
@@ -57,7 +57,7 @@ type Props<TData> = {
 export function PageQueryGuard<TData>({
   query,
   queryKey,
-  loading = <div className="text-muted p-6 text-sm">loading…</div>,
+  loading = <div className="text-muted text-ui p-6">loading…</div>,
   children,
 }: Props<TData>) {
   if (query.status === 'pending') return loading

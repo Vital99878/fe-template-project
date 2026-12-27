@@ -1,13 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
-import { cx } from '@/shared/lib/cx'
 import { toAppError } from '@/shared/lib/errors/toAppError'
+import { buttonClasses } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 
-const action = 'rounded-md px-4 py-2 text-sm font-medium transition'
-const retry = cx(action, 'bg-primary text-primary-fg hover:opacity-90')
-const secondary = cx(action, 'border border-border bg-card text-card-fg hover:bg-border/30')
+const retry = buttonClasses()
+const secondary = buttonClasses({ variant: 'secondary' })
 
 type ErrorScreenProps = {
   title?: string
@@ -28,12 +27,10 @@ export function ErrorScreen({
     <div className="bg-bg text-fg min-h-dvh">
       <div className="mx-auto max-w-2xl p-6">
         <Card className="p-6">
-          <h1 className="text-xl font-semibold">{title}</h1>
+          <h1 className="text-heading font-heading">{title}</h1>
 
-          <div className="mt-3 space-y-2 text-sm">
-            <p className="text-card-fg/90">
-              {appError?.message ?? 'Не удалось выполнить операцию.'}
-            </p>
+          <div className="text-ui mt-3 space-y-2">
+            <p>{appError?.message ?? 'Не удалось выполнить операцию.'}</p>
 
             {appError?.status != null ? (
               <p className="text-muted">HTTP: {appError.status}</p>

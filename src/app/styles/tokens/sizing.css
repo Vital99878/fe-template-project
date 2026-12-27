@@ -1,0 +1,14 @@
+@theme static {
+  --spacing-control-sm: calc(8 * var(--spacing));
+  --spacing-control-md: calc(10 * var(--spacing));
+  --spacing-control-lg: calc(12 * var(--spacing));
+
+  --spacing-icon-sm: calc(4 * var(--spacing));
+  --spacing-icon-md: calc(5 * var(--spacing));
+  --spacing-icon-lg: calc(6 * var(--spacing));
+}
+
+:root {
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}

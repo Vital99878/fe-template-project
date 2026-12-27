@@ -5,8 +5,8 @@ import { AppLink } from '@/shared/ui'
 
 import logo from '../logo.svg'
 
-const welcome = 'bg-welcome text-[calc(10px+2vmin)] text-on-dark'
-const mark = 'pointer-events-none h-[40vmin] animate-[spin_20s_linear_infinite]'
+const welcome = 'bg-welcome text-display text-on-dark'
+const mark = 'pointer-events-none h-[40vmin] animate-orbit'
 
 export const Route = createFileRoute('/')({
   component: App,

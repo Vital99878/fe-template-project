@@ -21,7 +21,12 @@ it('связывает подпись, внешнее описание, подс
   expect(input).toBeRequired()
   expect(input).toHaveAttribute('aria-invalid', 'true')
   expect(input).toHaveAttribute('size', '12')
-  expect(input).toHaveClass('h-12', 'max-w-md', 'border-danger', 'aria-invalid:border-danger')
+  expect(input).toHaveClass(
+    'h-control-lg',
+    'max-w-md',
+    'border-danger-text',
+    'aria-invalid:border-danger-text',
+  )
   expect(input).not.toHaveClass('w-full')
 })
 
@@ -35,5 +40,5 @@ it('сохраняет нативные атрибуты и прежнюю ши�
   expect(field).toHaveAccessibleDescription('Необязательно')
   expect(field).not.toHaveAttribute('aria-invalid')
   expect(field).toHaveAttribute('rows', '4')
-  expect(field).toHaveClass('min-h-[80px]', 'w-full', 'max-w-lg', 'border-border')
+  expect(field).toHaveClass('min-h-20', 'w-full', 'max-w-lg', 'border-field-border')
 })

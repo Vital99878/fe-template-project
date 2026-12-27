@@ -131,8 +131,10 @@ location.reload()
 
 [Обзор приложения](docs/architecture/overview.md) показывает путь от запуска до ответа API и повторного запроса профиля.
 [Стилизация UI](docs/architecture/styling.md) объясняет, где задаются компоновка, варианты кнопок и цвета темы.
-[Темизация и дизайн-токены](docs/architecture/theming.md) показывают, как сменить палитру в одном CSS-файле
-и использовать `bg-card text-card-fg` или `bg-primary text-primary-fg` без вызова `useTheme()`.
+[Темизация](docs/architecture/theming.md) описывает выбор режима до и после запуска React.
+[Foundations](docs/architecture/foundations.md) показывает, как настроить палитру, шрифты и размеры
+в [каталоге токенов](src/app/styles/tokens/index.css). Компонентам достаточно классов
+`bg-card text-card-fg` или `bg-primary text-primary-fg` без вызова `useTheme()`.
 Для описания изменений используйте [принципы Diagram First](docs/architecture/principles.md)
 и [шаблон архитектурного решения](docs/templates/architecture.md).
 

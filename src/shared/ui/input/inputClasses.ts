@@ -3,9 +3,9 @@ import { cx } from '@/shared/lib/cx'
 import { controlBase, controlBorder } from '../controlStyles'
 
 const sizes = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-3 text-sm',
-  lg: 'h-12 px-4 text-base',
+  sm: 'h-control-sm px-3 text-ui',
+  md: 'h-control-md px-3 text-ui',
+  lg: 'h-control-lg px-4 text-body',
 }
 
 export type InputSize = keyof typeof sizes
