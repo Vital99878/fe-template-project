@@ -6,10 +6,10 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 
-import { Field } from '../field/Field'
-import { Input } from '../input'
-import { AppLink } from '../link/AppLink'
-import { Textarea } from '../textarea'
+import { Field } from '@/shared/ui/field'
+import { Input } from '@/shared/ui/input'
+import { AppLink } from '@/shared/ui/link'
+import { Textarea } from '@/shared/ui/textarea'
 
 import { Card } from './Card'
 

@@ -1,8 +1,7 @@
-// src/shared/ui/PageQueryGuard/PageQueryGuard.tsx
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-import type { AppError } from '@/shared/api/index'
+import type { AppError } from '@/shared/api'
 
 type Props<TData> = {
   query: UseQueryResult<TData, AppError>
@@ -35,7 +34,7 @@ type Props<TData> = {
  * ```tsx
  * import { api } from '@/shared/api'
  * import { useApiQuery, apiQueryKey } from '@/shared/api/reactQuery'
- * import { PageQueryGuard } from '@/shared/ui/PageQueryGuard'
+ * import { PageQueryGuard } from '@/shared/ui/blocks'
  *
  * export function ProfileMePage() {
  *   const q = useApiQuery(api.auth.me)

@@ -1,6 +1,7 @@
+// Совместимость с проектами, импортирующими примитивы из @/shared/ui.
 export { Button } from './button'
-export * from './field/Field'
-export * from './Inline-error/InlineError'
+export { Field } from './field'
+export { InlineError } from './inline-error'
 export * from './input'
-export * from './link/AppLink'
-export * from './textarea'
+export { AppLink } from './link'
+export { Textarea } from './textarea'

@@ -1,9 +1,12 @@
 import { api } from '@/shared/api'
 import { apiQueryKey, useApiQuery } from '@/shared/api/reactQuery'
-import { Button, Field, Input, Textarea } from '@/shared/ui'
-import { PageQueryGuard } from '@/shared/ui/blocks/'
+import { PageQueryGuard } from '@/shared/ui/blocks'
+import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader } from '@/shared/ui/card'
+import { Field } from '@/shared/ui/field'
+import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { Textarea } from '@/shared/ui/textarea'
 
 export function ProfileMePage() {
   const queryKey = apiQueryKey(api.auth.me)

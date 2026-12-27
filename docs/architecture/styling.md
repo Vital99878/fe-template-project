@@ -76,7 +76,7 @@ const content = 'inline-flex max-w-full min-w-0 items-center justify-center gap-
 [Button](../../src/shared/ui/button/Button.tsx) и [LinkAsButton](../../src/shared/ui/button/LinkAsButton.tsx)
 используют [buttonClasses](../../src/shared/ui/button/buttonClasses.ts).
 Ту же функцию вызывают [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx),
-[InlineError](../../src/shared/ui/Inline-error/InlineError.tsx) и [NotFoundScreen](../../src/app/providers/router/NotFoundScreen.tsx).
+[InlineError](../../src/shared/ui/inline-error/InlineError.tsx) и [NotFoundScreen](../../src/app/providers/router/NotFoundScreen.tsx).
 Например, для нового варианта `outline` добавьте в `variants` строку
 `outline: 'border border-border-strong bg-transparent text-fg hover:bg-accent hover:text-accent-fg active:bg-accent-hover'`.
 Тип `ButtonVariant` расширится автоматически. Это пример будущего варианта.
