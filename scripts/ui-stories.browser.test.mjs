@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { checkControl, checkText, openPreview } from './browser-helpers.mjs'
+
+test('старые адреса историй сохранены в статическом индексе', () => {
+  const { entries } = JSON.parse(readFileSync('storybook-static/index.json', 'utf8'))
+  for (const id of [
+    'shared-ui-button--playground',
+    'shared-ui-button--matrix',
+    'shared-ui-card--theme',
+  ]) {
+    assert.equal(entries[id]?.type, 'story', id)
+  }
+})
 
 async function verifyStory(t, id, verify) {
   const { browser, url } = await openPreview(t, 'storybook-static')
@@ -101,5 +113,42 @@ test('Actions · кнопка выполняет действие, ссылки 
     assert.equal(await link('Отчёты').getAttribute('aria-busy'), 'true')
     await link('Отчёты').getByRole('status').waitFor()
     assert.equal(await link('Помощь').getAttribute('aria-current'), 'page')
+  })
+})
+
+test('Layout · секции карточки и длинный текст помещаются на узком экране', async (t) => {
+  await verifyStory(t, 'layout-card--narrow', async (page) => {
+    await checkText(page.getByRole('heading', { name: 'Экспорт отчёта' }))
+    await checkText(page.getByText('Формат CSV'))
+    const code = page.getByText(/reports_annual_/)
+    await checkText(code)
+    assert.ok(await code.evaluate((el) => el.getClientRects().length > 1))
+  })
+})
+
+test('Feedback · загрузка и повтор локальной ошибки без сетевого запроса', async (t) => {
+  await verifyStory(t, 'feedback-status--loading', async (page) => {
+    const spinners = page.getByRole('status', { name: /Загрузка/ })
+    await spinners.first().waitFor()
+    assert.equal(await spinners.count(), 3)
+    const skeletons = page.locator('.bg-skeleton')
+    assert.equal(await skeletons.count(), 3)
+    for (const group of [spinners, skeletons]) {
+      assert.ok(
+        await group.evaluateAll((els) =>
+          els.every((el) => getComputedStyle(el).animationName === 'none' && el.offsetWidth > 0),
+        ),
+      )
+    }
+  })
+  await verifyStory(t, 'feedback-status--retry', async (page) => {
+    const alert = page.getByRole('alert')
+    await checkText(alert.getByText(/Соединение прервано/))
+    await checkText(alert.getByText(/requestId/))
+    const button = alert.getByRole('button', { name: 'Повторить' })
+    await checkControl(page, button)
+    await page.keyboard.press('Enter')
+    await checkText(page.getByText('Повторных попыток · 1'))
+    assert.ok(await button.evaluate((el) => el.matches(':focus-visible')))
   })
 })

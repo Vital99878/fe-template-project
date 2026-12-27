@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkText, contrast, mockProfile, openPreview } from './browser-helpers.mjs'
+import { checkControl, checkText, contrast, mockProfile, openPreview } from './browser-helpers.mjs'
 
 const widths = [320, 360, 1280]
 const themes = ['light', 'dark']
@@ -177,4 +177,38 @@ test('профиль после GET /me помещается в окно, вкл
         await page.close()
       }
     }
+})
+
+test('PageQueryGuard показывает загрузку, передаёт ошибку границе и восстанавливает профиль', async (t) => {
+  const { browser, url } = await openPreview(t, 'dist')
+  for (const colorScheme of themes) {
+    const page = await browser.newPage({ colorScheme, viewport: { width: 320, height: 720 } })
+    page.setDefaultTimeout(7500)
+    const gate = Promise.withResolvers()
+    const message = 'Сбой ответа ' + 'X'.repeat(90)
+    await mockProfile(page, url, 'После повтора')
+    let requests = 0
+    await page.route(url + 'me', async (route) => {
+      requests++
+      await gate.promise
+      if (requests <= 2) await route.fulfill({ status: 500, json: { message } })
+      else await route.fallback()
+    })
+    await page.goto(url + 'profile/me')
+    try {
+      await checkText(page.getByRole('status').filter({ hasText: 'Загрузка…' }))
+    } finally {
+      gate.resolve()
+    }
+    await checkText(page.getByRole('heading', { name: 'Что-то пошло не так' }))
+    await checkText(page.getByText(message))
+    assert.equal(requests, 2)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    const retry = page.getByRole('button', { name: 'Повторить' })
+    await checkControl(page, retry)
+    await page.keyboard.press('Enter')
+    await checkText(page.getByText('После повтора', { exact: true }))
+    assert.equal(requests, 3)
+    await page.close()
+  }
 })

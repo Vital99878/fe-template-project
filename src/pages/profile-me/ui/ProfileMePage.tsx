@@ -16,7 +16,11 @@ export function ProfileMePage() {
     <PageQueryGuard
       query={q}
       queryKey={queryKey}
-      loading={<div className="text-muted text-ui p-6">Загрузка…</div>}
+      loading={
+        <div role="status" className="text-muted text-ui p-6">
+          Загрузка…
+        </div>
+      }
     >
       {(data) => (
         <>
