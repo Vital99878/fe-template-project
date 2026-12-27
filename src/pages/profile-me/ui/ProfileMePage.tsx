@@ -16,12 +16,14 @@ export function ProfileMePage() {
       loading={<div className="text-muted p-6 text-sm">Загрузка…</div>}
     >
       {(data) => (
-        <div>
+        <div className="space-y-2 p-2">
           <p>{data.name}</p>
-          <Button variant={'primary'}>Primary</Button>
-          <Button variant={'secondary'}>Secondary</Button>
-          <Button variant={'ghost'}>Ghost</Button>
-          <Button variant={'danger'}>Danger</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant={'primary'}>Primary</Button>
+            <Button variant={'secondary'}>Secondary</Button>
+            <Button variant={'ghost'}>Ghost</Button>
+            <Button variant={'danger'}>Danger</Button>
+          </div>
 
           <Field label={'some'}>
             <Input uiSize={'lg'} />

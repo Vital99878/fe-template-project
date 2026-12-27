@@ -1,24 +1,27 @@
 @theme {
-  --color-bg: rgb(255 255 255);
-  --color-fg: rgb(24 24 27);
-  --color-muted: rgb(113 113 122);
-  --color-border: rgb(228 228 231);
+  --color-bg: var(--color-white);
+  --color-fg: var(--color-zinc-900);
+  --color-muted: var(--color-zinc-600);
+  --color-border: var(--color-zinc-200);
+  --color-focus: var(--color-blue-600);
+  --color-link: var(--color-blue-700);
 
-  --color-card: rgb(255 255 255);
-  --color-card-fg: rgb(24 24 27);
+  --color-card: var(--color-white);
+  --color-card-fg: var(--color-zinc-900);
 
-  --color-primary: rgb(24 24 27);
-  --color-primary-fg: rgb(255 255 255);
+  --color-primary: var(--color-zinc-900);
+  --color-primary-fg: var(--color-white);
 
-  --color-danger: rgb(220 38 38);
-  --color-danger-fg: rgb(255 255 255);
+  --color-danger: var(--color-red-700);
+  --color-danger-fg: var(--color-white);
 
   /* Шапка и стартовый экран сохраняют тёмный фон в обеих темах. */
   --color-header: var(--color-gray-800);
   --color-nav: var(--color-gray-900);
   --color-nav-accent: var(--color-gray-700);
-  --color-nav-active: var(--color-cyan-600);
+  --color-nav-active: var(--color-cyan-700);
   --color-on-dark: var(--color-white);
+  --color-link-on-dark: var(--color-cyan-300);
   --color-welcome: #282c34;
   --color-code: #9ab7cd;
 
@@ -31,19 +34,21 @@
 }
 
 html.dark {
-  --color-bg: rgb(9 9 11);
-  --color-fg: rgb(244 244 245);
-  --color-muted: rgb(161 161 170);
-  --color-border: rgb(39 39 42);
+  --color-bg: var(--color-zinc-950);
+  --color-fg: var(--color-zinc-100);
+  --color-muted: var(--color-zinc-400);
+  --color-border: var(--color-zinc-800);
+  --color-focus: var(--color-sky-300);
+  --color-link: var(--color-blue-300);
 
-  --color-card: rgb(24 24 27);
-  --color-card-fg: rgb(244 244 245);
+  --color-card: var(--color-zinc-900);
+  --color-card-fg: var(--color-zinc-100);
 
-  --color-primary: rgb(244 244 245);
-  --color-primary-fg: rgb(9 9 11);
+  --color-primary: var(--color-zinc-100);
+  --color-primary-fg: var(--color-zinc-950);
 
-  --color-danger: rgb(248 113 113);
-  --color-danger-fg: rgb(9 9 11);
+  --color-danger: var(--color-red-400);
+  --color-danger-fg: var(--color-zinc-950);
 }
 
 @layer base {
@@ -57,5 +62,10 @@ html.dark {
   body {
     background-color: var(--color-bg);
     color: var(--color-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }

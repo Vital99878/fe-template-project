@@ -1,14 +1,12 @@
 import { cx } from '@/shared/lib/cx'
 
-const base = cx(
-  'inline-flex items-center gap-1 rounded-sm transition',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
-)
+const base = 'inline-flex items-center gap-1 rounded-sm transition-colors'
 
 const variants = {
-  default: 'text-primary hover:opacity-90',
+  default: 'text-link',
+  onDark: 'text-link-on-dark hover:text-on-dark focus-visible:outline-on-dark',
   muted: 'text-muted hover:text-fg',
-  danger: 'text-danger hover:opacity-90',
+  danger: 'text-danger',
 }
 
 const sizes = {

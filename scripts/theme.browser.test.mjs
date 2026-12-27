@@ -93,3 +93,91 @@ test('System следует за ОС, ручной выбор сразу мен
   assert.equal((await page.evaluate(documentTheme)).scheme, 'dark')
   assert.equal(await page.evaluate(() => localStorage.getItem('theme:mode')), 'system')
 })
+
+// Непрозрачный текст на однотонных поверхностях. Canvas приводит также OKLCH
+// к sRGB и учитывает альфа-канал фона и opacity самого элемента.
+async function contrast(element) {
+  await Promise.all(element.getAnimations().map((animation) => animation.finished))
+  const ctx = document.createElement('canvas').getContext('2d')
+  const style = getComputedStyle(element)
+  const layers = []
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    layers.unshift(getComputedStyle(parent).backgroundColor)
+  }
+
+  function paint(color, opacity = 1) {
+    ctx.globalAlpha = opacity
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, 1, 1)
+  }
+
+  function luminance(color, opacity) {
+    paint('white')
+    for (const layer of layers) paint(layer)
+    paint(color, opacity)
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (value) => {
+      const c = value / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  const opacity = Number(style.opacity)
+  return {
+    text: ratio(luminance(style.color, opacity), luminance(style.backgroundColor, opacity)),
+    focus:
+      style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+        ? ratio(luminance(style.outlineColor, opacity), luminance('transparent'))
+        : 0,
+  }
+}
+
+async function checkText(locator) {
+  const { text } = await locator.evaluate(contrast)
+  assert.ok(text >= 4.5, `${locator} — контраст текста ${text.toFixed(2)}`)
+}
+
+async function checkControl(page, locator) {
+  await checkText(locator)
+  await locator.hover()
+  await checkText(locator)
+  await page.mouse.move(0, 0)
+  for (let i = 0; i < 15; i++) {
+    await page.keyboard.press('Tab')
+    if (await locator.evaluate((element) => element.matches(':focus-visible'))) {
+      const { focus } = await locator.evaluate(contrast)
+      assert.ok(focus >= 3, `${locator} — контраст фокуса ${focus.toFixed(2)}`)
+      await checkText(locator)
+      return
+    }
+  }
+  assert.fail(`Tab не достиг ${locator}`)
+}
+
+test('контраст и фокус на главной и в профиле в обеих темах', async (t) => {
+  const { browser, url } = await openPreview(t, 'dist')
+  for (const colorScheme of ['light', 'dark']) {
+    const page = await browser.newPage({ colorScheme })
+    await page.route(url + 'me', (route) => route.fulfill({ json: { id: '1', name: 'Test' } }))
+    await page.goto(url)
+    await checkText(page.locator('body'))
+    await checkText(page.locator('code'))
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await checkControl(page, page.getByRole('link', { name: 'Home', exact: true }))
+    await page.getByRole('button', { name: 'Close menu' }).click()
+    for (const name of ['System', 'Light', 'Dark']) {
+      await checkControl(page, page.getByRole('button', { name }))
+    }
+    for (const name of ['Learn React', 'Learn TanStack', 'Profile']) {
+      await checkControl(page, page.getByRole('link', { name }))
+    }
+    await page.keyboard.press('Enter')
+    for (const name of ['Primary', 'Secondary', 'Ghost', 'Danger']) {
+      await checkControl(page, page.getByRole('button', { name }))
+    }
+    await checkControl(page, page.getByLabel('some'))
+    await checkControl(page, page.getByLabel('О себе'))
+    await page.close()
+  }
+})

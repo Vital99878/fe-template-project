@@ -35,8 +35,8 @@ export function InlineError({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="text-fg text-sm font-medium">{title}</div>
-          <div className="text-fg/90 mt-1 text-sm">{e.message}</div>
+          <div className="text-sm font-medium">{title}</div>
+          <div className="text-card-fg/90 mt-1 text-sm">{e.message}</div>
 
           {showMeta ? (
             <div className="text-muted mt-2 space-y-1 text-xs">

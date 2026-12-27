@@ -7,13 +7,14 @@ import { cx } from '@/shared/lib/cx'
 import { ThemeSwitch } from '@/features'
 
 const toolbar = 'bg-header text-on-dark p-4 shadow-lg'
-const menuButton = 'rounded-lg p-2 transition-colors'
+const menuButton = 'rounded-lg p-2 transition-colors focus-visible:outline-on-dark'
 const panel = cx(
   'fixed top-0 left-0 z-50 flex h-full w-80 flex-col',
   'bg-nav text-on-dark shadow-2xl',
   'transform transition-transform duration-300 ease-in-out',
 )
-const menuItem = 'flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-header'
+const menuItem =
+  'flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-header focus-visible:outline-on-dark'
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -29,8 +30,8 @@ export default function Header() {
         >
           <Menu size={24} />
         </button>
-        <h1 className="ml-4 text-xl font-semibold">
-          <Link to="/">
+        <h1 className="mr-2 ml-4 text-xl font-semibold">
+          <Link to="/" className="focus-visible:outline-on-dark block rounded-sm">
             <img src="/tanstack-word-logo-white.svg" alt="TanStack Logo" className="h-10" />
           </Link>
         </h1>

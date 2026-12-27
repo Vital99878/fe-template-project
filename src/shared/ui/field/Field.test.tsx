@@ -21,7 +21,7 @@ it('связывает подпись, внешнее описание, подс
   expect(input).toBeRequired()
   expect(input).toHaveAttribute('aria-invalid', 'true')
   expect(input).toHaveAttribute('size', '12')
-  expect(input).toHaveClass('h-12', 'max-w-md', 'border-danger', 'focus-visible:ring-danger/40')
+  expect(input).toHaveClass('h-12', 'max-w-md', 'border-danger', 'aria-invalid:border-danger')
   expect(input).not.toHaveClass('w-full')
 })
 
