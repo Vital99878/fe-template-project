@@ -43,8 +43,9 @@ flowchart TD
 `useApiQuery`. Один контракт задаёт ключ кеша, метод и путь для Axios и
 [правило перехвата MSW](../../src/shared/api/msw/makeHandler.ts). Ответ возвращается через
 Axios и `request` в кеш `QueryClient`. Режим темы хранит [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx),
-состояние меню — [Header](../../src/components/Header.tsx). Как тема влияет на цвета кнопок,
-показано на [схеме стилизации L2](styling.md).
+состояние меню — [Header](../../src/components/Header.tsx). [Темизация L2](theming.md) показывает
+выбор режима и применение палитры до и после запуска React. [Стилизация L2](styling.md)
+объясняет, как кнопка получает цвета.
 
 | Блок                        | Ответственность                                                              | Код                                                                                                                                                                      | Проверка                                                                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -92,7 +93,7 @@ flowchart TD
 ### Границы проверки
 
 - В [проекте Vitest `app`](../../vitest.config.ts) тесты работают в jsdom. [Сервер MSW для Node.js](../../src/shared/api/msw/server.ts) получает те же обработчики API, что и браузер. [setup.ts](../../src/test/setup.ts) запускает сервер с `onUnhandledFrame: 'error'` и сбрасывает обработчики, сценарии и данные после каждого теста. [Тест HTTP 500](../../src/test/msw-query.error.test.tsx) проверяет `AppError`, кнопку **Повторить** проверяют [вручную](../../README.md#как-проверить-обработку-ошибок).
-- Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx) в Chromium через Playwright. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW.
+- Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx) и [Card/Theme](../../src/shared/ui/card/Card.stories.tsx) в Chromium через Playwright. Для ссылок на карточке история создаёт роутер с историей в памяти. [Vitest](../../vitest.config.ts) заранее собирает его зависимость. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW. Переключение [тем в панели](theming.md#storybook) проверяет отдельный локальный [тест Playwright](../../scripts/theme.browser.test.mjs).
 - [useUrlState](../../src/shared/lib/url-state/urlState.ts) использует `useSearchParams` из `react-router-dom`. В текущих маршрутах TanStack Router вызовов этого хука нет.
 
 ## Проверки в CI

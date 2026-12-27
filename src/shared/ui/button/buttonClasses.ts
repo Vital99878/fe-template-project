@@ -3,12 +3,11 @@ import { cx } from '@/shared/lib/cx'
 const base = cx(
   'relative inline-flex min-w-0 max-w-full items-center justify-center gap-2 rounded-md',
   'font-medium leading-none whitespace-nowrap select-none transition',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
 )
 
 const variants = {
   primary: 'bg-primary text-primary-fg hover:opacity-90',
-  secondary: 'border border-border bg-card text-fg hover:bg-border/30',
+  secondary: 'border border-border bg-card text-card-fg hover:bg-border/30',
   ghost: 'bg-transparent text-fg hover:bg-border/30',
   danger: 'bg-danger text-danger-fg hover:opacity-90',
 }
@@ -40,9 +39,9 @@ export function buttonClasses({
   className,
 }: Opts = {}) {
   const state = loading
-    ? 'pointer-events-none cursor-wait opacity-60'
+    ? 'pointer-events-none cursor-wait opacity-80'
     : disabled
-      ? 'pointer-events-none cursor-not-allowed opacity-60'
+      ? 'pointer-events-none cursor-not-allowed opacity-80'
       : 'active:translate-y-px'
 
   return cx(base, variants[variant], sizes[size], fullWidth && 'w-full', state, className)

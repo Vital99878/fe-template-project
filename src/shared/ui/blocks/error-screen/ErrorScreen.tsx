@@ -7,7 +7,7 @@ import { Card } from '@/shared/ui/card'
 
 const action = 'rounded-md px-4 py-2 text-sm font-medium transition'
 const retry = cx(action, 'bg-primary text-primary-fg hover:opacity-90')
-const secondary = cx(action, 'border border-border bg-card text-fg hover:bg-border/30')
+const secondary = cx(action, 'border border-border bg-card text-card-fg hover:bg-border/30')
 
 type ErrorScreenProps = {
   title?: string
@@ -30,8 +30,10 @@ export function ErrorScreen({
         <Card className="p-6">
           <h1 className="text-xl font-semibold">{title}</h1>
 
-          <div className="text-fg mt-3 space-y-2 text-sm">
-            <p className="text-fg/90">{appError?.message ?? 'Не удалось выполнить операцию.'}</p>
+          <div className="mt-3 space-y-2 text-sm">
+            <p className="text-card-fg/90">
+              {appError?.message ?? 'Не удалось выполнить операцию.'}
+            </p>
 
             {appError?.status != null ? (
               <p className="text-muted">HTTP: {appError.status}</p>
