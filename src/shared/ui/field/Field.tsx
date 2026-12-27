@@ -21,7 +21,9 @@ type ControlProps = {
 export function Field({ label, hint, error, required, children, className }: Props) {
   const childProps = children.props
 
-  const id = `field-${useId()}`
+  const generatedId = useId()
+  const id = childProps.id ?? `field-${generatedId}`
+  const isRequired = required ?? childProps.required
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
 
@@ -30,9 +32,9 @@ export function Field({ label, hint, error, required, children, className }: Pro
 
   const control = cloneElement(children, {
     id,
-    'aria-invalid': error ? true : undefined,
+    ...(error ? { 'aria-invalid': true } : {}),
     'aria-describedby': describedBy,
-    required: required ?? childProps.required,
+    required: isRequired,
   })
 
   return (
@@ -40,7 +42,11 @@ export function Field({ label, hint, error, required, children, className }: Pro
       {label ? (
         <label htmlFor={id} className="text-ui font-label">
           {label}
-          {required ? <span className="text-danger-text ml-1">*</span> : null}
+          {isRequired ? (
+            <span aria-hidden="true" className="text-danger-text ml-1">
+              *
+            </span>
+          ) : null}
         </label>
       ) : null}
 
