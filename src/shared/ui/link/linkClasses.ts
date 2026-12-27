@@ -4,7 +4,7 @@ const base = 'inline-flex items-center gap-1 rounded-sm transition-colors'
 
 const variants = {
   default: 'text-link',
-  onDark: 'text-link-on-dark hover:text-on-dark focus-visible:outline-on-dark',
+  onDark: 'text-link-on-dark hover:text-on-dark outline-on-dark',
   muted: 'text-muted hover:text-fg',
   danger: 'text-danger',
 }

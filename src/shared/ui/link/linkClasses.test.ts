@@ -5,11 +5,7 @@ import { linkClasses } from './linkClasses'
 it('различает ссылки на обычной и постоянно тёмной поверхности', () => {
   expect(linkClasses().split(' ')).toContain('text-link')
   expect(linkClasses({ variant: 'onDark' }).split(' ')).toEqual(
-    expect.arrayContaining([
-      'text-link-on-dark',
-      'hover:text-on-dark',
-      'focus-visible:outline-on-dark',
-    ]),
+    expect.arrayContaining(['text-link-on-dark', 'hover:text-on-dark', 'outline-on-dark']),
   )
 })
 

@@ -64,6 +64,11 @@ html.dark {
     color: var(--color-fg);
   }
 
+  /* Готовый цвет до Tab исключает переход от currentColor при появлении контура. */
+  :where(a, button, input, textarea) {
+    outline-color: var(--color-focus);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
