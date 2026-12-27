@@ -22,6 +22,7 @@ flowchart TD
     Rules -->|классы| Styles
     Styles --> UI["Приложение"]
     Styles --> Stories["Истории компонентов"]
+    Styles -->|getComputedStyle| Catalog["Foundations"]
 ```
 
 **Легенда.** Пунктир ведёт от файла к импорту, тонкая стрелка показывает передачу данных или значений, толстая — выбор темы. Браузер вычисляет стили отдельно в каждом документе.
@@ -96,6 +97,19 @@ Tailwind при сборке находит полные имена классо
 | [Движение](../../src/app/styles/tokens/motion.css) и [прозрачность](../../src/app/styles/tokens/opacity.css) | Обычный переход, выезд [меню](../../src/components/Header.tsx), анимации загрузки и логотипа. При снижении движения убираются переходы и анимации. Затемнение зависит от темы |
 | [Слои](../../src/app/styles/tokens/z-index.css)                                                              | В одном контексте снизу вверх идут навигация, затемнение, диалог, панель, уведомление                                                                                         |
 | [Пороги](../../src/app/styles/tokens/breakpoints.css)                                                        | Начните с одной колонки, затем добавляйте `sm:grid-cols-2`, `md:grid-cols-3`, `lg:grid-cols-4`, `xl:grid-cols-5`                                                              |
+
+### Витрина Storybook
+
+Запустите `pnpm storybook` и откройте [Foundations → Colors](../../src/stories/foundations/Colors.tsx).
+[Storybook](../../.storybook/main.ts) находит [истории](../../src/stories/foundations/Foundations.stories.tsx)
+под `src/`. [Витрина](../../src/stories/foundations/Guide.tsx) читает `getComputedStyle` корня iframe.
+После применения темы декоратором она обновляет подписи по изменению `data-theme`.
+Приложение не импортирует каталог историй.
+
+При добавлении роли включите в [группу образцов](../../src/stories/foundations/colorRoles.ts)
+полное имя класса, парный класс и назначение. Значение берётся из CSS. Для декора без текста
+указывайте `null` и обоснуйте исключение в [тесте полноты](../../src/stories/foundations/colorRoles.test.ts).
+Переключите Light → Dark → Light. Сверьте образцы и карточку с полем, ссылкой и кнопками.
 
 ## Инварианты
 

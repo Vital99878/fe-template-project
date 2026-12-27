@@ -61,6 +61,7 @@ pnpm exec playwright install chromium --only-shell
 Переключите Light/Dark в панели и откройте [Card/Theme](src/shared/ui/card/Card.stories.tsx)
 для проверки ссылок и полей. Storybook запускается без перехвата запросов MSW.
 Выбор [темы превью](docs/architecture/theming.md#storybook) не меняет режим приложения.
+В [Foundations → Colors](docs/architecture/foundations.md#витрина-storybook) сравните вычисленные цвета и допустимые пары текста и фона.
 
 ### Что проверяет CI
 
