@@ -58,6 +58,7 @@ pnpm exec playwright install chromium --only-shell
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
+[Разбор импорта Button](docs/lint/README.md) показывает, как увидеть правила для своего файла и отличить ошибку пути от сортировки.
 
 В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
 В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
