@@ -181,3 +181,94 @@ test('контраст и фокус на главной и в профиле в
     await page.close()
   }
 })
+
+test('панель Storybook меняет фон и кнопку и сохраняет тему при смене истории', async (t) => {
+  const { browser, url } = await openPreview(t, 'storybook-static')
+  const page = await browser.newPage()
+  await page.addInitScript(() => {
+    if (window === window.top) localStorage.setItem('theme:mode', 'system')
+  })
+  await page.goto(url + '?path=/story/shared-ui-button--playground')
+  const frame = page.frameLocator('#storybook-preview-iframe')
+
+  async function switchTo(title) {
+    await page.getByRole('button', { name: /Тема превью/ }).click()
+    await page.getByText(title, { exact: true }).click()
+  }
+
+  async function colors(name, theme) {
+    await frame.locator(`html[data-theme="${theme}"]`).waitFor()
+    const button = frame.getByRole('button', { name, exact: true })
+    await checkText(button)
+    const root = frame.locator('html')
+    const doc = await root.evaluate(documentTheme)
+    assert.equal(doc.scheme, theme)
+    assert.equal(doc.dark, theme === 'dark')
+    assert.equal(await root.evaluate(() => '__msw' in window), false)
+    assert.equal(await page.evaluate(() => localStorage.getItem('theme:mode')), 'system')
+    return button.evaluate((element) => ({
+      page: getComputedStyle(document.body).backgroundColor,
+      fill: getComputedStyle(element).backgroundColor,
+      text: getComputedStyle(element).color,
+    }))
+  }
+
+  const light = await colors('Button', 'light')
+  await switchTo('Dark')
+  const dark = await colors('Button', 'dark')
+  for (const key of ['page', 'fill', 'text']) assert.notEqual(dark[key], light[key], key)
+  await page.getByText('Matrix', { exact: true }).click()
+  assert.deepEqual(await colors('Primary', 'dark'), dark)
+  await switchTo('Light')
+  assert.deepEqual(await colors('Primary', 'light'), light)
+  await switchTo('Dark')
+  assert.deepEqual(await colors('Primary', 'dark'), dark)
+  await page.getByText('Playground', { exact: true }).click()
+  assert.deepEqual(await colors('Button', 'dark'), dark)
+  await switchTo('Light')
+  assert.deepEqual(await colors('Button', 'light'), light)
+})
+
+test('варианты Button, поля и ссылки на Card в обеих темах Storybook', async (t) => {
+  const { browser, url } = await openPreview(t, 'storybook-static')
+  const page = await browser.newPage({ viewport: { width: 360, height: 720 } })
+  for (const theme of ['light', 'dark']) {
+    async function openStory(id) {
+      await page.goto(`${url}iframe.html?viewMode=story&id=shared-ui-${id}&globals=theme:${theme}`)
+      await page.locator(`html[data-theme="${theme}"]`).waitFor()
+    }
+    await openStory('button--playground')
+    await checkControl(page, page.getByRole('button', { name: 'Button', exact: true }))
+    await openStory('button--matrix')
+    for (const name of ['Primary', 'Secondary', 'Ghost', 'Danger']) {
+      await checkControl(page, page.getByRole('button', { name }))
+    }
+    const disabled = page.getByRole('button', { name: 'Disabled' })
+    assert.ok(await disabled.isDisabled())
+    await checkText(disabled)
+    await page.locator('button[disabled][aria-busy="true"]').getByRole('status').waitFor()
+    const label = page.getByText(/Очень длинный текст кнопки/)
+    assert.ok(
+      await label.evaluate(
+        (el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === 'ellipsis',
+      ),
+    )
+
+    await openStory('card--theme')
+    await checkText(page.getByRole('heading', { name: 'Профиль' }))
+    for (const name of ['Профиль', 'Описание', 'Ошибки']) {
+      await checkControl(page, page.getByRole('link', { name }))
+    }
+    const input = page.getByRole('textbox', { name: 'Город' })
+    await checkControl(page, input)
+    assert.equal(await input.getAttribute('aria-invalid'), 'true')
+    const error = page.getByText('Укажите город')
+    await checkText(error)
+    assert.equal(
+      await input.evaluate((el) => getComputedStyle(el).borderColor),
+      await error.evaluate((el) => getComputedStyle(el).color),
+    )
+    await checkControl(page, page.getByRole('textbox', { name: 'Описание' }))
+    await checkText(page.getByText('Необязательно'))
+  }
+})

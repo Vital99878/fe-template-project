@@ -11,12 +11,14 @@ flowchart TD
     CSS["index.css · Tailwind"] -.->|правила классов| DOM
     T["tokens.css · @theme"] -.->|CSS-переменные| DOM
     M["index.html · ThemeProvider"] -.->|html.dark| T
+    S["Декоратор Storybook"] -.->|html.dark в iframe| T
 ```
 
 Сплошные стрелки — вызовы TypeScript. Пунктир показывает, как браузер получает классы,
 правила и значения цветов. [Входной CSS](../../src/app/styles/index.css) подключает Tailwind и
 [токены](../../src/app/styles/tokens.css). Класс `dark` на `html` задаёт [ранний скрипт](../../index.html),
 затем его обновляет [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx).
+В Storybook ту же роль выполняет [декоратор превью](../../.storybook/preview.ts).
 Как меняется палитра, показано на [схеме темизации L2](theming.md).
 Например, фон `bg-primary` зависит от `--color-primary`.
 Кнопка не читает тему и не импортирует CSS. На [карте L1](overview.md#карта-l1) показано,
@@ -82,8 +84,9 @@ const content = 'inline-flex max-w-full min-w-0 items-center justify-center gap-
   видна загрузка, действие заблокировано. Ссылка не переходит по адресу.
   [Тесты кнопки](../../src/shared/ui/button/Button.test.tsx) запускаются через `pnpm run test:app`.
 - Запустите `pnpm run test:storybook`, затем `pnpm storybook`. Проверьте `Playground` и `Matrix`
-  на узком и широком экране. В документе превью для тёмной темы установите
-  `html.dark` и `data-theme="dark"`, для светлой снимите класс и задайте `data-theme="light"`.
-  Сверьте фокус с клавиатуры, длинную подпись, размеры и загрузку.
+  на узком и широком экране. В панели Storybook переключите Light → Dark, смените историю
+  и верните Light. Сверьте фон, фокус с клавиатуры, длинную подпись, размеры и загрузку.
+  В [Card/Theme](../../src/shared/ui/card/Card.stories.tsx) проверьте ссылки и поле с ошибкой.
+  [Браузерная проверка тем](theming.md#пример-и-проверки) отдельно проверяет работу панели.
 
 [Правила UI](../../src/shared/ui/readme.md) · [Доступность](../NFR%20ДЛЯ%20UI,%20UX.md)

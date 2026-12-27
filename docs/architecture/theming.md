@@ -18,7 +18,10 @@ flowchart TD
     Resolve -->|resolved| Apply["ThemeProvider · applyTheme"]
     Early --> Root["html.dark · data-theme"]
     Apply --> Root
+    SB["Storybook · Light / Dark"] -->|globals.theme| Decorator["Декоратор · applyTheme"]
+    Decorator --> Preview["iframe<br/>html.dark · data-theme"]
     Root -.-> CSS["tokens.css · @theme и html.dark<br/>color-scheme"]
+    Preview -.-> CSS
     CSS -.-> UI["UI · классы Tailwind"]
 ```
 
@@ -42,6 +45,14 @@ flowchart TD
 | Общий модуль  | Единый контекст, типы, хук, доступ к хранилищу, подписка на ОС и применение темы к документу            | [Публичный API](../../src/shared/lib/theme/index.ts), [реализация](../../src/shared/lib/theme/theme.ts) |
 | Переключатель | Читать `mode` для `aria-pressed` и вызывать `setMode` через `useTheme()`                                | [ThemeSwitch](../../src/features/theme-switch/ThemeSwitch.tsx)                                          |
 | Стили         | Связать классы Tailwind с семантическими цветами и задать `color-scheme` для встроенных элементов       | [index.css](../../src/app/styles/index.css), [tokens.css](../../src/app/styles/tokens.css)              |
+
+### Storybook
+
+[Превью](../../.storybook/preview.ts) подключает тот же входной CSS. Выбор Light или Dark
+в панели обновляет `globals.theme`. Декоратор вызывает общий `applyTheme` в документе iframe.
+Фон задают токены страницы, поэтому отдельный инструмент фона отключён. Начальный выбор — Light.
+При переходе к другой истории выбор сохраняется. Провайдер приложения и MSW не запускаются,
+превью не читает и не перезаписывает `theme:mode`.
 
 ## Правила
 
@@ -82,7 +93,8 @@ flowchart TD
 ```
 
 - [Тесты провайдера](../../src/app/providers/theme/ThemeProvider.test.tsx) запускаются через `pnpm run test:app`. Они проверяют смену ОС в обе стороны, ручной выбор, повторное монтирование в StrictMode и сбои хранилища.
-- После [установки Chromium](../../README.md#проверки-и-сборка) и `pnpm run build` запустите `node --test scripts/theme.browser.test.mjs`. [Проверка Playwright](../../scripts/theme.browser.test.mjs) задерживает JS и сравнивает документ до и после монтирования, в том числе при перезагрузке.
+- После [установки Chromium](../../README.md#проверки-и-сборка), `pnpm run build` и `pnpm run build-storybook` запустите `node --test scripts/theme.browser.test.mjs`. [Проверка Playwright](../../scripts/theme.browser.test.mjs) задерживает JS и сравнивает документ до и после монтирования, в том числе при перезагрузке.
+- Та же команда проверяет переключение в панели [Button](../../src/shared/ui/button/Button.stories.tsx), фактические цвета и сохранение режима при смене истории. В [Card/Theme](../../src/shared/ui/card/Card.stories.tsx) проверьте Tab на ссылках и полях. У поля с ошибкой одновременно видны рамка и контур фокуса.
 
 ### Контраст в Chromium
 
@@ -97,6 +109,10 @@ Canvas переводит цвета в sRGB с учётом фона и про�
 | Profile на welcome        | 2,90 / 2,55  | 9,70 / 14,00  | 5,06 / 4,37   | 9,70 / 14,00 |
 | Активная ссылка Home      | 3,62 / 14,67 | 5,28 / 14,67  | 3,62 / 14,67  | 5,28 / 14,67 |
 | Кнопка Danger             | 4,83 / 4,32  | 6,42 / 5,84   | 7,19 / 5,96   | 6,89 / 5,71  |
+
+На карточке после изменений контраст обычной ссылки — 6,83:1 в светлой теме и 9,77:1
+в тёмной. Для контура фокуса на карточке, включая поле с ошибкой, значения составили
+5,25:1 и 10,63:1 соответственно.
 
 ## Связанные документы
 

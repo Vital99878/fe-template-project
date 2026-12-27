@@ -38,26 +38,29 @@ pnpm dev
 pnpm exec playwright install chromium --only-shell
 ```
 
-| Команда                                             | Что делает                                                     |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint             |
-| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
-| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                 |
-| `pnpm test`                                         | Запускает оба проекта Vitest                                   |
-| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
-| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                  |
-| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                  |
-| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения             |
-| `pnpm storybook`                                    | Открывает Storybook на порту 6006                              |
-| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`            |
-| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                  |
+| Команда                                             | Что делает                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                    |
+| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint                        |
+| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                        |
+| `pnpm test`                                         | Запускает оба проекта Vitest                                                          |
+| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                        |
+| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                                         |
+| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                                         |
+| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения                                    |
+| `pnpm storybook`                                    | Открывает Storybook на порту 6006                                                     |
+| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`                                   |
+| `node --test scripts/theme.browser.test.mjs`        | После обеих сборок проверяет в Chromium раннюю тему, контраст, Tab и панель Storybook |
+| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                                         |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
 
 В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
 В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
-Storybook запускается без перехвата запросов MSW.
+Переключите Light/Dark в панели и откройте [Card/Theme](src/shared/ui/card/Card.stories.tsx)
+для проверки ссылок и полей. Storybook запускается без перехвата запросов MSW.
+Выбор [темы превью](docs/architecture/theming.md#storybook) не меняет режим приложения.
 
 ### Что проверяет CI
 

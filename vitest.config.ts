@@ -21,6 +21,8 @@ export default mergeConfig(
         {
           extends: true,
           plugins: [storybookTest({ storybookScript: 'pnpm storybook' })],
+          // Иначе первая загрузка истории с AppLink перезапускает браузерные тесты.
+          optimizeDeps: { include: ['@tanstack/react-router'] },
           test: {
             name: 'storybook',
             browser: {
