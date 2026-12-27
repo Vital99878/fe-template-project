@@ -98,6 +98,29 @@ flowchart TD
 - Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx), [Card/Theme](../../src/shared/ui/card/Card.stories.tsx), [Foundations](foundations.md#витрина-storybook) и [группы состояний UI](ui-components.md#пример-и-проверки) в Chromium через Playwright. Card/Theme, Actions и Colors создают в памяти роутер для ссылок. [Vitest](../../vitest.config.ts) заранее собирает его зависимость. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW. Переключение [тем в панели](theming.md#storybook) проверяет отдельный локальный [тест Playwright](../../scripts/theme.browser.test.mjs).
 - [useUrlState](../../src/shared/lib/url-state/urlState.ts) использует `useSearchParams` из `react-router-dom`. В текущих маршрутах TanStack Router вызовов этого хука нет.
 
+## Как изменения попадают в ветки
+
+```mermaid
+flowchart TD
+    P["PR в development или master"] --> C{"CI на PR прошёл?"}
+    C -->|Нет| F["Устранить причину сбоя"]
+    F --> P
+    C -->|Да| K{"Обратная синхронизация?"}
+    K -->|Да| M["Create a merge commit"]
+    K -->|Нет| S["Squash and merge"]
+    S --> T["CI по push в целевую ветку"]
+    M --> T
+```
+
+[Стратегия выпуска](../releases.md) определяет результат каждого PR. В `development`
+храним отдельные коммиты подэтапов и служебные слияния. В `master` один коммит содержит
+весь выпуск. Обратное слияние сохраняет связь между выпущенной версией и разработкой.
+
+Запуск проверок задаёт [workflow](../../.github/workflows/ci.yml). Чтобы результат
+`Quality (lint/format/typecheck/test)` блокировал слияние при ошибке, владелец отдельно
+[настраивает защиту обеих веток](../github-rulesets.md). После слияния успешный CI
+на итоговом SHA нужен для публикации версии и удаления временной ветки.
+
 ## Проверки в CI
 
 [CI](../../.github/workflows/ci.yml) запускается для PR в `master` и `development`,
