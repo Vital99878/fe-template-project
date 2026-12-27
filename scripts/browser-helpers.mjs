@@ -14,6 +14,10 @@ export async function openPreview(t, outDir) {
   return { browser, url: server.resolvedUrls.local[0] }
 }
 
+export async function mockProfile(page, url, name = 'Test') {
+  await page.route(url + 'me', (route) => route.fulfill({ json: { id: '1', name } }))
+}
+
 // Непрозрачный текст на однотонных поверхностях. Canvas приводит также OKLCH
 // к sRGB и учитывает альфа-канал фона и opacity самого элемента.
 export async function contrast(element) {

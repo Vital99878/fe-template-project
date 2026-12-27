@@ -1,8 +1,7 @@
-// src/shared/ui/PageQueryGuard/PageQueryGuard.tsx
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-import type { AppError } from '@/shared/api/index'
+import type { AppError } from '@/shared/api'
 
 type Props<TData> = {
   query: UseQueryResult<TData, AppError>
@@ -35,7 +34,7 @@ type Props<TData> = {
  * ```tsx
  * import { api } from '@/shared/api'
  * import { useApiQuery, apiQueryKey } from '@/shared/api/reactQuery'
- * import { PageQueryGuard } from '@/shared/ui/PageQueryGuard'
+ * import { PageQueryGuard } from '@/shared/ui/blocks'
  *
  * export function ProfileMePage() {
  *   const q = useApiQuery(api.auth.me)
@@ -45,7 +44,7 @@ type Props<TData> = {
  *     <PageQueryGuard
  *       query={q}
  *       queryKey={key}
- *       loading={<div className="p-6 text-ui text-muted">Загрузка…</div>}
+ *       loading={<div role="status" className="p-6 text-ui text-muted">Загрузка…</div>}
  *     >
  *       {(data) => <div className="text-fg">Привет, {data.name}</div>}
  *     </PageQueryGuard>
@@ -57,7 +56,11 @@ type Props<TData> = {
 export function PageQueryGuard<TData>({
   query,
   queryKey,
-  loading = <div className="text-muted text-ui p-6">loading…</div>,
+  loading = (
+    <div role="status" className="text-muted text-ui p-6">
+      loading…
+    </div>
+  ),
   children,
 }: Props<TData>) {
   if (query.status === 'pending') return loading

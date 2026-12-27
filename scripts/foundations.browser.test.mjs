@@ -66,13 +66,31 @@ test('Colors отражает роли CSS, пары и смену темы бе
   await page.goto(url + '?path=/story/foundations--colors')
   const frame = page.frameLocator('#storybook-preview-iframe')
   const root = frame.locator('html')
+  // Заголовок уже виден в фазе completing. Смена истории в этот момент
+  // может прервать рендер и заставить Storybook перезагрузить iframe.
+  async function waitForStory(id) {
+    await page.waitForFunction((storyId) => {
+      const channel = window.__STORYBOOK_ADDONS_CHANNEL__
+      const phase = channel?.last('storyRenderPhaseChanged')?.[0]
+      const result = channel?.last('storyFinished')?.[0]
+      return (
+        phase?.storyId === storyId &&
+        phase.newPhase === 'finished' &&
+        result?.storyId === storyId &&
+        result.status === 'success'
+      )
+    }, id)
+  }
+
   await frame.locator('[data-role]').first().waitFor()
+  await waitForStory('foundations--colors')
   await root.evaluate((el) => {
     el.dataset.testId = 'live'
   })
 
   async function palette(theme) {
     await frame.locator(`html[data-theme="${theme}"] [data-role]`).first().waitFor()
+    await waitForStory('foundations--colors')
     const rows = await root.evaluate(samples)
     assert.deepEqual(rows.map((row) => row.name).sort(), names)
     assert.equal(await root.getAttribute('data-test-id'), 'live')
@@ -108,6 +126,7 @@ test('Colors отражает роли CSS, пары и смену темы бе
   )
   await page.getByText('Typography', { exact: true }).click()
   await frame.getByRole('heading', { name: 'Типографика' }).waitFor()
+  await waitForStory('foundations--typography')
   await page.getByText('Colors', { exact: true }).click()
   assert.deepEqual(await palette('dark'), dark)
   await switchTo('Light')
