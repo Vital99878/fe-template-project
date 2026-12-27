@@ -1,8 +1,12 @@
 # Задачи UI
 
-Перед изменениями прочитай [правила стилизации](docs/architecture/styling.md).
+Сначала найди подходящий [компонент](src/shared/ui/readme.md) и проверь [схему UI](docs/architecture/ui-components.md).
+При изменении связей применяй Diagram First до правок кода. Прочитай [правила стилизации](docs/architecture/styling.md).
+Импортируй из публичного API модуля, например `@/shared/ui/field` или `@/shared/ui/blocks`.
+Внутри модуля используй относительные пути без циклов через собственный `index.ts`.
 Оставляй компоновку наглядной в JSX, используй общий `cx` и семантические токены.
-Проверяй изменённые состояния в светлой и тёмной темах, включая фокус с клавиатуры.
+Добавляй изменённые состояния в Storybook и тесты. Проверяй обе темы, клавиатуру в обоих
+направлениях, видимый фокус и ширину от 320 px по [правилам доступности](docs/NFR%20ДЛЯ%20UI,%20UX.md).
 Сначала найди подходящую роль в [Foundations](docs/architecture/foundations.md).
 Новую роль вводи для независимой настройки. Используй семантические классы и пары фона с текстом.
 Синхронизируй обе темы, витрину Storybook, тесты и документацию.
@@ -42,6 +46,7 @@
 | Запуск, маршруты, провайдеры | [Карта L1](docs/architecture/overview.md#карта-l1) и [структура приложения](README.md#структура-приложения)     |
 | Состояние и ошибки страницы  | [Профиль L2](docs/architecture/overview.md#профиль-l2) и [блоки интерфейса](src/shared/ui/blocks/readme.md)     |
 | API и моки                   | [Контракты и запросы](README.md#работа-с-api-и-msw) и [MSW](docs/msw.md)                                        |
+| Состав UI и доступность      | [Композиция L2 и меню L3](docs/architecture/ui-components.md) и [проверки](docs/NFR%20ДЛЯ%20UI,%20UX.md)        |
 | Компоненты интерфейса        | [Стилизация L2](docs/architecture/styling.md) и [базовые компоненты](src/shared/ui/readme.md)                   |
 | Темизация                    | [Темизация L2](docs/architecture/theming.md) и [общий модуль](src/shared/lib/theme/index.ts)                    |
 | Foundations и токены         | [Шкалы и роли L2/L3](docs/architecture/foundations.md) и [каталог токенов](src/app/styles/tokens/index.css)     |

@@ -52,6 +52,8 @@ pnpm exec playwright install chromium --only-shell
 | `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`                                    |
 | `node --test scripts/theme.browser.test.mjs`        | После обеих сборок проверяет в Chromium раннюю тему, контраст, Tab и панель Storybook  |
 | `node --test scripts/foundations.browser.test.mjs`  | После обеих сборок проверяет роли, контраст, размеры, состояния и адаптивность витрины |
+| `node --test scripts/ui.browser.test.mjs`           | После обеих сборок проверяет меню, ширину профиля и повтор запроса после ошибки        |
+| `node --test scripts/ui-stories.browser.test.mjs`   | В собранном Storybook проверяет старые ID, состояния UI и клавиатуру на 320 px         |
 | `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                                          |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
@@ -61,6 +63,10 @@ pnpm exec playwright install chromium --only-shell
 В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
 Переключите Light/Dark в панели и откройте [Card/Theme](src/shared/ui/card/Card.stories.tsx)
 для проверки ссылок и полей. Storybook запускается без перехвата запросов MSW.
+В [Actions](src/stories/Actions.stories.tsx) проверьте действие и навигацию в памяти,
+в [Forms](src/stories/Forms.stories.tsx) — подсказки и ошибки, в [Layout](src/stories/Layout.stories.tsx) —
+узкую карточку, в [Feedback](src/stories/Feedback.stories.tsx) — загрузку и локальный повтор.
+Четыре команды `node --test scripts/*.browser.test.mjs` из таблицы выполняются локально.
 Выбор [темы превью](docs/architecture/theming.md#storybook) не меняет режим приложения.
 В [Foundations → Colors](docs/architecture/foundations.md#витрина-storybook) сравните вычисленные цвета и допустимые пары текста и фона.
 
@@ -132,6 +138,8 @@ location.reload()
 ## Архитектура
 
 [Обзор приложения](docs/architecture/overview.md) показывает путь от запуска до ответа API и повторного запроса профиля.
+[Композиция UI](docs/architecture/ui-components.md) показывает зависимости профиля и переходы фокуса в меню.
+Используйте публичные входы конкретных модулей, как в [примере поля](src/shared/ui/readme.md#пример-поля).
 [Стилизация UI](docs/architecture/styling.md) объясняет, где задаются компоновка, варианты кнопок и цвета темы.
 [Темизация](docs/architecture/theming.md) описывает выбор режима до и после запуска React.
 [Foundations](docs/architecture/foundations.md) показывает, как настроить палитру, шрифты и размеры
