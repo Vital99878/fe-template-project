@@ -120,3 +120,61 @@ test('закрытое меню пропускает Tab в обе сторон�
       await page.close()
     }
 })
+
+test('профиль после GET /me помещается в окно, включая длинное имя и заполнители', async (t) => {
+  const { browser, url } = await openPreview(t, 'dist')
+  for (const colorScheme of themes)
+    for (const width of widths) {
+      for (const name of ['Test', 'W'.repeat(120)]) {
+        const page = await browser.newPage({
+          colorScheme,
+          viewport: { width, height: 720 },
+          reducedMotion: width === 320 ? 'reduce' : 'no-preference',
+        })
+        await mockProfile(page, url, name)
+        await page.goto(url + 'profile/me')
+        const title = page.getByText(name, { exact: true })
+        await checkText(title)
+        const [scroll, client] = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ])
+        assert.ok(
+          scroll <= client,
+          `${colorScheme} · ${width} px · имя ${name.length} · ширина ${scroll} > ${client}`,
+        )
+        assert.equal(await title.evaluate((el) => el.scrollWidth <= el.clientWidth), true)
+        const skeletons = page.locator('.bg-skeleton')
+        assert.equal(await skeletons.count(), 4)
+        assert.ok(
+          await skeletons.evaluateAll((els) =>
+            els.every((el) => {
+              const parent = el.parentElement
+              const rect = el.getBoundingClientRect()
+              const bounds = parent.getBoundingClientRect()
+              return (
+                rect.left >= bounds.left &&
+                rect.right <= bounds.right - parseFloat(getComputedStyle(parent).paddingRight) + 0.5
+              )
+            }),
+          ),
+        )
+        const controls = [
+          ...['Primary', 'Secondary', 'Ghost', 'Danger'].map((name) =>
+            page.getByRole('button', { name }),
+          ),
+          page.getByLabel('some'),
+          page.getByLabel('О себе'),
+        ]
+        await page.getByRole('button', { name: 'Dark' }).focus()
+        for (const control of controls) {
+          await step(page, control)
+          await checkText(control)
+        }
+        for (const control of controls.slice(0, -1).reverse())
+          await step(page, control, 'Shift+Tab')
+        assert.equal(await page.evaluate(() => window.scrollX), 0)
+        await page.close()
+      }
+    }
+})

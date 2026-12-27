@@ -18,7 +18,7 @@ export function ProfileMePage() {
       {(data) => (
         <>
           <div className="space-y-2 p-2">
-            <p>{data.name}</p>
+            <p className="wrap-anywhere">{data.name}</p>
             <div className="flex flex-wrap gap-2">
               <Button variant={'primary'}>Primary</Button>
               <Button variant={'secondary'}>Secondary</Button>
@@ -38,8 +38,8 @@ export function ProfileMePage() {
 
           <Card className="max-w-md">
             <CardHeader>
-              <Skeleton className="h-4 w-80" />
-              <Skeleton className="mt-2 h-6 w-40" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+              <Skeleton className="mt-2 h-6 w-40 max-w-full" />
             </CardHeader>
             <CardContent className="space-y-2">
               <Skeleton className="h-4 w-full" />
