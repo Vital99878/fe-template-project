@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkControl, checkText, openPreview } from './browser-helpers.mjs'
+import { checkControl, checkText, mockProfile, openPreview } from './browser-helpers.mjs'
 
 function documentTheme() {
   const root = document.documentElement
@@ -85,7 +85,7 @@ test('контраст и фокус на главной и в профиле в
   const { browser, url } = await openPreview(t, 'dist')
   for (const colorScheme of ['light', 'dark']) {
     const page = await browser.newPage({ colorScheme })
-    await page.route(url + 'me', (route) => route.fulfill({ json: { id: '1', name: 'Test' } }))
+    await mockProfile(page, url)
     await page.goto(url)
     await checkText(page.locator('body'))
     await checkText(page.locator('code'))

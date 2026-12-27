@@ -5,7 +5,10 @@ type Opts = {
 }
 
 export function cardClasses({ className }: Opts = {}) {
-  return cx('rounded-lg border border-border bg-card text-card-fg shadow-sm', className)
+  return cx(
+    'min-w-0 wrap-anywhere rounded-lg border border-border bg-card text-card-fg shadow-sm',
+    className,
+  )
 }
 
 export function cardHeaderClasses({ className }: Opts = {}) {

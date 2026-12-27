@@ -1,25 +1,20 @@
-# shared/ui/blocks
+# Составные блоки shared/ui/blocks
 
-Универсальные составные UI-блоки.
+Блоки управляют общими состояниями страницы. Доменный запрос, его ключ и содержимое
+при успешной загрузке задаёт страница. Внешний импорт проходит через [index.ts](index.ts).
 
-Цель: не смешивать примитивы (`shared/ui`) с компонентами,
-которые уже собирают несколько примитивов и задают UX-поведение.
+```tsx
+import { ErrorScreen, PageQueryGuard } from '@/shared/ui/blocks'
+```
 
-## Что хранится здесь
+- [PageQueryGuard](page-query-guard/PageQueryGuard.tsx) принимает результат запроса.
+  При ожидании он показывает `loading`, при успехе вызывает `children(data)`.
+  При ошибке добавляет переданный `queryKey` в `__queryKey` и выбрасывает ошибку.
+- [ErrorScreen](error-screen/ErrorScreen.tsx) показывает сообщение и доступные действия.
+  Обработчик повтора передаёт вызывающая граница. [RouteErrorBoundary](../../../app/providers/router/RouteErrorBoundary.tsx)
+  инвалидирует запрос и сбрасывает ошибку маршрута.
+- Если остальная часть страницы остаётся доступной, используйте [InlineError](../inline-error/index.ts)
+  из `@/shared/ui/inline-error`. В [Feedback/Status](../../../stories/Feedback.stories.tsx)
+  показан повтор локального действия без сетевого запроса.
 
-Блоки, которые:
-
-- собирают 2+ примитива (например Button + Text + Icon)
-- имеют готовый layout/поведение
-- не зависят от домена (иначе это уже `widgets/` или `features/`)
-
-Примеры :
-
-- `ErrorScreen` (экран ошибки: заголовок/описание/кнопки)
-- `PageQueryGuard` (обёртка поведения страницы: loading/throw error)
-
-## Что НЕ хранится здесь
-
-- бизнес-компоненты конкретной фичи
-- компоненты, которые завязаны на конкретный API/registry/query
-- “маленькие” примитивы (для них есть `shared/ui`)
+[Схема профиля](../../../../docs/architecture/overview.md#профиль-l2) · [Композиция UI](../../../../docs/architecture/ui-components.md) · [Браузерный тест загрузки, ошибки и повтора](../../../../scripts/ui.browser.test.mjs)

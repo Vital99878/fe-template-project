@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { cx } from '@/shared/lib/cx'
-import { AppLink } from '@/shared/ui'
+import { AppLink } from '@/shared/ui/link'
 
 import logo from '../logo.svg'
 

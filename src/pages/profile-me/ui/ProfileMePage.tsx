@@ -1,9 +1,12 @@
 import { api } from '@/shared/api'
 import { apiQueryKey, useApiQuery } from '@/shared/api/reactQuery'
-import { Button, Field, Input, Textarea } from '@/shared/ui'
-import { PageQueryGuard } from '@/shared/ui/blocks/'
+import { PageQueryGuard } from '@/shared/ui/blocks'
+import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader } from '@/shared/ui/card'
+import { Field } from '@/shared/ui/field'
+import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { Textarea } from '@/shared/ui/textarea'
 
 export function ProfileMePage() {
   const queryKey = apiQueryKey(api.auth.me)
@@ -13,12 +16,16 @@ export function ProfileMePage() {
     <PageQueryGuard
       query={q}
       queryKey={queryKey}
-      loading={<div className="text-muted text-ui p-6">Загрузка…</div>}
+      loading={
+        <div role="status" className="text-muted text-ui p-6">
+          Загрузка…
+        </div>
+      }
     >
       {(data) => (
         <>
           <div className="space-y-2 p-2">
-            <p>{data.name}</p>
+            <p className="wrap-anywhere">{data.name}</p>
             <div className="flex flex-wrap gap-2">
               <Button variant={'primary'}>Primary</Button>
               <Button variant={'secondary'}>Secondary</Button>
@@ -38,8 +45,8 @@ export function ProfileMePage() {
 
           <Card className="max-w-md">
             <CardHeader>
-              <Skeleton className="h-4 w-80" />
-              <Skeleton className="mt-2 h-6 w-40" />
+              <Skeleton className="h-4 w-80 max-w-full" />
+              <Skeleton className="mt-2 h-6 w-40 max-w-full" />
             </CardHeader>
             <CardContent className="space-y-2">
               <Skeleton className="h-4 w-full" />

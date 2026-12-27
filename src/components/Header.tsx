@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Home, Menu, X } from 'lucide-react'
 
@@ -18,12 +18,29 @@ const menuItem =
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
+  const panelId = useId()
+  const opener = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    if (isOpen) closeButton.current?.focus()
+  }, [isOpen])
+
+  function closeMenu() {
+    setIsOpen(false)
+    opener.current?.focus()
+  }
+
   const panelClass = cx(panel, isOpen ? 'translate-x-0' : '-translate-x-full')
 
   return (
     <>
       <header className={cx('flex items-center', toolbar)}>
         <button
+          ref={opener}
+          type="button"
+          aria-controls={panelId}
+          aria-expanded={isOpen}
           onClick={() => setIsOpen(true)}
           className={cx(menuButton, 'hover:bg-nav-accent')}
           aria-label="Open menu"
@@ -38,11 +55,24 @@ export default function Header() {
         <ThemeSwitch />
       </header>
 
-      <aside className={panelClass}>
+      <aside
+        id={panelId}
+        className={panelClass}
+        inert={!isOpen}
+        aria-hidden={!isOpen}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') closeMenu()
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+        }}
+      >
         <div className="border-nav-accent flex items-center justify-between border-b p-4">
           <h2 className="text-heading font-heading">Navigation</h2>
           <button
-            onClick={() => setIsOpen(false)}
+            ref={closeButton}
+            type="button"
+            onClick={closeMenu}
             className={cx(menuButton, 'hover:bg-nav-accent')}
             aria-label="Close menu"
           >
@@ -53,7 +83,7 @@ export default function Header() {
         <nav className="flex-1 space-y-2 overflow-y-auto p-4">
           <Link
             to="/"
-            onClick={() => setIsOpen(false)}
+            onClick={closeMenu}
             className={menuItem}
             activeProps={{ className: 'bg-nav-active' }}
           >

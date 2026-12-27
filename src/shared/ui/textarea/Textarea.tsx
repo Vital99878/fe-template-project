@@ -11,5 +11,5 @@ type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 
 export function Textarea({ uiSize = 'md', invalid, fullWidth = true, className, ...rest }: Props) {
   const rootClass = textareaClasses({ size: uiSize, invalid, fullWidth, className })
-  return <textarea {...rest} className={rootClass} />
+  return <textarea {...rest} aria-invalid={invalid || rest['aria-invalid']} className={rootClass} />
 }

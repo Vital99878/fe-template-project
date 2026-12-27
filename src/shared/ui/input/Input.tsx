@@ -11,5 +11,5 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 
 export function Input({ invalid, fullWidth, className, uiSize = 'md', ...rest }: Props) {
   const rootClass = inputClasses({ size: uiSize, invalid, fullWidth, className })
-  return <input {...rest} className={rootClass} />
+  return <input {...rest} aria-invalid={invalid || rest['aria-invalid']} className={rootClass} />
 }
