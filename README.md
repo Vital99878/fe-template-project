@@ -38,31 +38,43 @@ pnpm dev
 pnpm exec playwright install chromium --only-shell
 ```
 
-| Команда                                             | Что делает                                                     |
-| --------------------------------------------------- | -------------------------------------------------------------- |
-| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint             |
-| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint |
-| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                 |
-| `pnpm test`                                         | Запускает оба проекта Vitest                                   |
-| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW |
-| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                  |
-| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                  |
-| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения             |
-| `pnpm storybook`                                    | Открывает Storybook на порту 6006                              |
-| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`            |
-| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                  |
+| Команда                                             | Что делает                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                     |
+| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint                         |
+| `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                         |
+| `pnpm test`                                         | Запускает оба проекта Vitest                                                           |
+| `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                         |
+| `pnpm run test:storybook`                           | Запускает истории в Chromium через Playwright                                          |
+| `pnpm build`                                        | Собирает приложение в `dist` и проверяет типы                                          |
+| `pnpm preview`                                      | Запускает локальный просмотр собранного приложения                                     |
+| `pnpm storybook`                                    | Открывает Storybook на порту 6006                                                      |
+| `pnpm run build-storybook`                          | Собирает статический Storybook в `storybook-static`                                    |
+| `node --test scripts/theme.browser.test.mjs`        | После обеих сборок проверяет в Chromium раннюю тему, контраст, Tab и панель Storybook  |
+| `node --test scripts/foundations.browser.test.mjs`  | После обеих сборок проверяет роли, контраст, размеры, состояния и адаптивность витрины |
+| `node --test scripts/ui.browser.test.mjs`           | После обеих сборок проверяет меню, ширину профиля и повтор запроса после ошибки        |
+| `node --test scripts/ui-stories.browser.test.mjs`   | В собранном Storybook проверяет старые ID, состояния UI и клавиатуру на 320 px         |
+| `pnpm audit`                                        | Проверяет зависимости на известные уязвимости                                          |
 
 Для форматирования отдельных файлов используйте `pnpm run format <путь>`.
 Команда `pnpm run lint:fix` применяет доступные исправления ESLint.
 
 В Storybook откройте [shared/ui/Button](src/shared/ui/button/Button.stories.tsx).
 В `Playground` можно менять параметры кнопки, в `Matrix` — сравнить варианты и состояния.
-Storybook запускается без перехвата запросов MSW.
+Переключите Light/Dark в панели и откройте [Card/Theme](src/shared/ui/card/Card.stories.tsx)
+для проверки ссылок и полей. Storybook запускается без перехвата запросов MSW.
+В [Actions](src/stories/Actions.stories.tsx) проверьте действие и навигацию в памяти,
+в [Forms](src/stories/Forms.stories.tsx) — подсказки и ошибки, в [Layout](src/stories/Layout.stories.tsx) —
+узкую карточку, в [Feedback](src/stories/Feedback.stories.tsx) — загрузку и локальный повтор.
+Четыре команды `node --test scripts/*.browser.test.mjs` из таблицы выполняются локально.
+Выбор [темы превью](docs/architecture/theming.md#storybook) не меняет режим приложения.
+В [Foundations → Colors](docs/architecture/foundations.md#витрина-storybook) сравните вычисленные цвета и допустимые пары текста и фона.
 
 ### Что проверяет CI
 
-[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master`, при push в `master`
-и вручную. На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
+[GitHub Actions](.github/workflows/ci.yml) запускается для PR в `master` и `development`,
+при push в эти ветки и вручную через `workflow_dispatch`.
+На Linux шаг `pnpm/setup` устанавливает Node.js 26 и pnpm из `packageManager`.
 После сверки версий CI один раз выполняет `pnpm install --frozen-lockfile`.
 
 Только на PR Commitlint проверяет диапазон от базового коммита до вершины ветки.
@@ -126,11 +138,20 @@ location.reload()
 ## Архитектура
 
 [Обзор приложения](docs/architecture/overview.md) показывает путь от запуска до ответа API и повторного запроса профиля.
+[Композиция UI](docs/architecture/ui-components.md) показывает зависимости профиля и переходы фокуса в меню.
+Используйте публичные входы конкретных модулей, как в [примере поля](src/shared/ui/readme.md#пример-поля).
 [Стилизация UI](docs/architecture/styling.md) объясняет, где задаются компоновка, варианты кнопок и цвета темы.
+[Темизация](docs/architecture/theming.md) описывает выбор режима до и после запуска React.
+[Foundations](docs/architecture/foundations.md) показывает, как настроить палитру, шрифты и размеры
+в [каталоге токенов](src/app/styles/tokens/index.css). Компонентам достаточно классов
+`bg-card text-card-fg` или `bg-primary text-primary-fg` без вызова `useTheme()`.
 Для описания изменений используйте [принципы Diagram First](docs/architecture/principles.md)
 и [шаблон архитектурного решения](docs/templates/architecture.md).
 
 ## Работа с Git
+
+Для новых проектов используйте `master` или конкретный тег. Подэтапы разработки собираются в `development`.
+[Ветки и версии](docs/releases.md) · [История изменений](CHANGELOG.md)
 
 Агенту разрешены локальные коммиты по текущей задаче без повторного согласования.
 Создание веток и pull requests требует явного поручения. Согласуйте `push`, `merge` и `rebase`

@@ -4,19 +4,26 @@
 flowchart TD
     B["Button"] --> F["buttonClasses(options)"]
     L["LinkAsButton"] --> F
+    E["Действия на экранах ошибок"] --> F
     F --> C["cx"]
     B -->|содержимое| C
+    L -->|содержимое| C
     B -.->|className| DOM["Элемент в браузере"]
     L -.->|className| DOM
+    E -.->|className| DOM
     CSS["index.css · Tailwind"] -.->|правила классов| DOM
-    T["tokens.css · @theme"] -.->|CSS-переменные| DOM
-    M["ThemeProvider"] -.->|html.dark| T
+    T["tokens/index.css · роли"] -.->|CSS-переменные| DOM
+    M["index.html · ThemeProvider"] -.->|html.dark| T
+    S["Декоратор Storybook"] -.->|html.dark в iframe| T
 ```
 
 Сплошные стрелки — вызовы TypeScript. Пунктир показывает, как браузер получает классы,
 правила и значения цветов. [Входной CSS](../../src/app/styles/index.css) подключает Tailwind и
-[токены](../../src/app/styles/tokens.css). [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx)
-переключает класс `dark` на `html`. Например, фон `bg-primary` зависит от `--color-primary`.
+[токены](../../src/app/styles/tokens/index.css) и [базовые стили](../../src/app/styles/base.css). Класс `dark` на `html` задаёт [ранний скрипт](../../index.html),
+затем его обновляет [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx).
+В Storybook ту же роль выполняет [декоратор превью](../../.storybook/preview.ts).
+Выбор режима показан на [схеме темизации L2](theming.md), путь от шкал до компонентов — в [Foundations](foundations.md).
+Например, фон `bg-primary` зависит от `--color-primary`.
 Кнопка не читает тему и не импортирует CSS. На [карте L1](overview.md#карта-l1) показано,
 где приложение подключает провайдер темы.
 
@@ -32,10 +39,12 @@ flowchart TD
   классов, чтобы Tailwind мог их обнаружить.
 - [Общий cx](../../src/shared/lib/cx.ts) соединяет строки и пропускает `false`, `null`, `undefined`.
   Сохраняйте внешний `className`. Сложный `rootClass` вычисляйте до `return`.
-  Выбирайте высоту через `size` или `uiSize` — `cx` оставит и `h-8`, и `h-10`, если передать оба.
+  Выбирайте высоту через `size` или `uiSize` — `cx` оставит и `h-control-sm`, и `h-control-md`, если передать оба.
 - Для цветов выбирайте семантические пары, например `bg-card text-card-fg`. Сложные селекторы,
   анимации и перестроение сетки можно вынести в соседний `.module.css`.
   Общие стили и токены остаются в [src/app/styles](../../src/app/styles).
+- Для ссылок и клавиатурного фокуса используйте [отдельные роли](theming.md#правила).
+  Оставляйте место вокруг элемента, чтобы соседние элементы не перекрывали контур `:focus-visible`.
 
 ## Пример из Button
 
@@ -67,8 +76,10 @@ const content = 'inline-flex max-w-full min-w-0 items-center justify-center gap-
 
 [Button](../../src/shared/ui/button/Button.tsx) и [LinkAsButton](../../src/shared/ui/button/LinkAsButton.tsx)
 используют [buttonClasses](../../src/shared/ui/button/buttonClasses.ts).
+Ту же функцию вызывают [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx),
+[InlineError](../../src/shared/ui/inline-error/InlineError.tsx) и [NotFoundScreen](../../src/app/providers/router/NotFoundScreen.tsx).
 Например, для нового варианта `outline` добавьте в `variants` строку
-`outline: 'border border-border bg-transparent text-fg hover:bg-border/30'`.
+`outline: 'border border-border-strong bg-transparent text-fg hover:bg-accent hover:text-accent-fg active:bg-accent-hover'`.
 Тип `ButtonVariant` расширится автоматически. Это пример будущего варианта.
 Добавьте его в [Matrix](../../src/shared/ui/button/Button.stories.tsx) и проверьте обе темы.
 
@@ -78,8 +89,9 @@ const content = 'inline-flex max-w-full min-w-0 items-center justify-center gap-
   видна загрузка, действие заблокировано. Ссылка не переходит по адресу.
   [Тесты кнопки](../../src/shared/ui/button/Button.test.tsx) запускаются через `pnpm run test:app`.
 - Запустите `pnpm run test:storybook`, затем `pnpm storybook`. Проверьте `Playground` и `Matrix`
-  на узком и широком экране. В документе превью для тёмной темы установите
-  `html.dark` и `data-theme="dark"`, для светлой снимите класс и задайте `data-theme="light"`.
-  Сверьте фокус с клавиатуры, длинную подпись, размеры и загрузку.
+  на узком и широком экране. В панели Storybook переключите Light → Dark, смените историю
+  и верните Light. Сверьте фон, фокус с клавиатуры, длинную подпись, размеры и загрузку.
+  В [Card/Theme](../../src/shared/ui/card/Card.stories.tsx) проверьте ссылки и поле с ошибкой.
+  [Браузерная проверка тем](theming.md#пример-и-проверки) отдельно проверяет работу панели.
 
 [Правила UI](../../src/shared/ui/readme.md) · [Доступность](../NFR%20ДЛЯ%20UI,%20UX.md)

@@ -5,5 +5,5 @@ type Opts = {
 }
 
 export function skeletonClasses({ className }: Opts = {}) {
-  return cx('animate-pulse rounded-md bg-border/40', className)
+  return cx('animate-pulse rounded-md bg-skeleton', className)
 }

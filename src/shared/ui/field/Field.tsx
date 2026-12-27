@@ -21,7 +21,9 @@ type ControlProps = {
 export function Field({ label, hint, error, required, children, className }: Props) {
   const childProps = children.props
 
-  const id = `field-${useId()}`
+  const generatedId = useId()
+  const id = childProps.id ?? `field-${generatedId}`
+  const isRequired = required ?? childProps.required
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
 
@@ -30,30 +32,34 @@ export function Field({ label, hint, error, required, children, className }: Pro
 
   const control = cloneElement(children, {
     id,
-    'aria-invalid': error ? true : undefined,
+    ...(error ? { 'aria-invalid': true } : {}),
     'aria-describedby': describedBy,
-    required: required ?? childProps.required,
+    required: isRequired,
   })
 
   return (
     <div className={cx('space-y-1', className)}>
       {label ? (
-        <label htmlFor={id} className="text-fg text-sm font-medium">
+        <label htmlFor={id} className="text-ui font-label">
           {label}
-          {required ? <span className="text-danger ml-1">*</span> : null}
+          {isRequired ? (
+            <span aria-hidden="true" className="text-danger-text ml-1">
+              *
+            </span>
+          ) : null}
         </label>
       ) : null}
 
       {control}
 
       {hint ? (
-        <div id={hintId} className="text-muted text-xs">
+        <div id={hintId} className="text-muted text-caption">
           {hint}
         </div>
       ) : null}
 
       {error ? (
-        <div id={errorId} className="text-danger text-xs">
+        <div id={errorId} className="text-danger-text text-caption">
           {error}
         </div>
       ) : null}

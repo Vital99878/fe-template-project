@@ -1,0 +1,6 @@
+@theme static {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.1);
+  --shadow-raised: var(--shadow-lg);
+  --shadow-panel: var(--shadow-2xl);
+}

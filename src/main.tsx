@@ -6,8 +6,6 @@ import { initApi } from '@/app/providers/initApi'
 
 import reportWebVitals from '@/shared/lib/reportWebVitals'
 
-import '@/app/styles/index.css'
-
 async function bootstrap() {
   initApi()
   if (import.meta.env.DEV && import.meta.env.VITE_MSW === 'on') {

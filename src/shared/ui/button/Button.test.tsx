@@ -8,6 +8,8 @@ import {
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { AppLink } from '@/shared/ui/link'
+
 import { Button, LinkAsButton } from './index'
 
 afterEach(() => {
@@ -19,7 +21,7 @@ it('по умолчанию использует primary, md и сохраняе
 
   const button = screen.getByRole('button', { name: 'Сохранить' })
   expect(button).toHaveAttribute('type', 'button')
-  expect(button).toHaveClass('bg-primary', 'h-10', 'active:translate-y-px', 'self-end')
+  expect(button).toHaveClass('bg-primary', 'h-control-md', 'active:translate-y-px', 'self-end')
   expect(button).not.toHaveClass('w-full')
   expect(button).toBeEnabled()
 })
@@ -44,7 +46,7 @@ it('при загрузке сохраняет содержимое и блок�
   const button = screen.getByRole('button')
   expect(button).toBeDisabled()
   expect(button).toHaveAttribute('aria-busy', 'true')
-  expect(button).toHaveClass('bg-danger', 'h-12', 'w-full', 'cursor-wait')
+  expect(button).toHaveClass('bg-danger', 'h-control-lg', 'w-full', 'cursor-wait')
   expect(button).not.toHaveClass('cursor-not-allowed')
   expect(button).not.toHaveClass('active:translate-y-px')
   expect(button).toHaveTextContent('←Удалить→')
@@ -85,11 +87,70 @@ it.each([
     render(<RouterProvider router={router} />)
 
     const link = await screen.findByRole('link', { name: /Профиль/ })
-    expect(link).toHaveClass('bg-card', 'h-8', 'self-start', cursor)
+    expect(link).toHaveClass(
+      isLoading ? 'bg-secondary' : 'bg-disabled',
+      'h-control-sm',
+      'self-start',
+      cursor,
+    )
     expect(link).toHaveAttribute('aria-disabled', 'true')
+    expect(link).not.toHaveAttribute('href')
+    if (isLoading) {
+      expect(link).toHaveAttribute('aria-busy', 'true')
+      expect(screen.getByRole('status')).toBeInTheDocument()
+    }
     expect(link).toHaveAttribute('tabindex', '-1')
     expect(fireEvent.click(link)).toBe(false)
     expect(click).not.toHaveBeenCalled()
     expect(history.location.pathname).toBe('/')
   },
 )
+
+it('кнопка не вызывает действие при повторном нажатии во время загрузки или блокировки', () => {
+  const click = vi.fn()
+  const { rerender } = render(<Button onClick={click}>Далее</Button>)
+  const button = screen.getByRole('button')
+  fireEvent.click(button)
+  rerender(
+    <Button onClick={click} isLoading>
+      Далее
+    </Button>,
+  )
+  fireEvent.click(button)
+  rerender(
+    <Button onClick={click} disabled>
+      Далее
+    </Button>,
+  )
+  fireEvent.click(button)
+  expect(click).toHaveBeenCalledTimes(1)
+})
+
+it('отключает внешний адрес при блокировке и загрузке', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  const click = vi.fn()
+  const routeTree = createRootRoute({
+    component: () => (
+      <>
+        <AppLink disabled to="https://example.org/help" onClick={click}>
+          Помощь
+        </AppLink>
+        <LinkAsButton isLoading to="https://example.org/file" onClick={click}>
+          Файл
+        </LinkAsButton>
+      </>
+    ),
+  })
+  const history = createMemoryHistory({ initialEntries: ['/'] })
+  const router = createRouter({ routeTree, history })
+  render(<RouterProvider router={router} />)
+  const links = await screen.findAllByRole('link')
+  expect(links).toHaveLength(2)
+  for (const link of links) {
+    expect(link).not.toHaveAttribute('href')
+    expect(link).not.toHaveAttribute('aria-current')
+    expect(link).toHaveAttribute('aria-disabled', 'true')
+    expect(fireEvent.click(link)).toBe(false)
+  }
+  expect(click).not.toHaveBeenCalled()
+})

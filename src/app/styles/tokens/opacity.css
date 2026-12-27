@@ -1,0 +1,8 @@
+:root {
+  --opacity-overlay: 0.48;
+  --opacity-pulse: 0.5;
+}
+
+html.dark {
+  --opacity-overlay: 0.68;
+}

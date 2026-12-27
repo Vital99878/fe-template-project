@@ -43,8 +43,11 @@ flowchart TD
 `useApiQuery`. Один контракт задаёт ключ кеша, метод и путь для Axios и
 [правило перехвата MSW](../../src/shared/api/msw/makeHandler.ts). Ответ возвращается через
 Axios и `request` в кеш `QueryClient`. Режим темы хранит [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx),
-состояние меню — [Header](../../src/components/Header.tsx). Как тема влияет на цвета кнопок,
-показано на [схеме стилизации L2](styling.md).
+состояние меню — [Header](../../src/components/Header.tsx). [Композиция UI и навигация](ui-components.md)
+показывают зависимости страницы и поведение фокуса при раскрытии меню. [Темизация L2](theming.md) показывает
+выбор режима и применение палитры до и после запуска React. [Стилизация L2](styling.md)
+объясняет, как кнопка получает цвета. [Foundations L2 и L3](foundations.md) показывают общие шкалы
+и независимые роли карточки, поля и вторичного действия.
 
 | Блок                        | Ответственность                                                              | Код                                                                                                                                                                      | Проверка                                                                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +82,7 @@ flowchart TD
 
 [ProfileMePage](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт результат хука и ключ
 `['GET', '/me']` в [PageQueryGuard](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx).
-При первой загрузке виден текст «Загрузка…». При успехе `PageQueryGuard` вызывает
+При первой загрузке виден текст «Загрузка…» с ролью `status`. При успехе `PageQueryGuard` вызывает
 `children(query.data)`, и страница выводит имя из кеша.
 Для запросов в приложении настроена одна автоматическая повторная попытка (`retry: 1`).
 
@@ -91,14 +94,15 @@ flowchart TD
 
 ### Границы проверки
 
-- В [проекте Vitest `app`](../../vitest.config.ts) тесты работают в jsdom. [Сервер MSW для Node.js](../../src/shared/api/msw/server.ts) получает те же обработчики API, что и браузер. [setup.ts](../../src/test/setup.ts) запускает сервер с `onUnhandledFrame: 'error'` и сбрасывает обработчики, сценарии и данные после каждого теста. [Тест HTTP 500](../../src/test/msw-query.error.test.tsx) проверяет `AppError`, кнопку **Повторить** проверяют [вручную](../../README.md#как-проверить-обработку-ошибок).
-- Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx) в Chromium через Playwright. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW.
+- В [проекте Vitest `app`](../../vitest.config.ts) тесты работают в jsdom. [Сервер MSW для Node.js](../../src/shared/api/msw/server.ts) получает те же обработчики API, что и браузер. [setup.ts](../../src/test/setup.ts) запускает сервер с `onUnhandledFrame: 'error'` и сбрасывает обработчики, сценарии и данные после каждого теста. [Тест HTTP 500](../../src/test/msw-query.error.test.tsx) проверяет `AppError`. [Регрессия профиля](../../scripts/ui.browser.test.mjs) задерживает ответ, возвращает две ошибки 500 и проверяет восстановление по кнопке **Повторить**. Доступна также [ручная проверка](../../README.md#как-проверить-обработку-ошибок).
+- Проект `storybook` запускает [Playground и Matrix](../../src/shared/ui/button/Button.stories.tsx), [Card/Theme](../../src/shared/ui/card/Card.stories.tsx), [Foundations](foundations.md#витрина-storybook) и [группы состояний UI](ui-components.md#пример-и-проверки) в Chromium через Playwright. Card/Theme, Actions и Colors создают в памяти роутер для ссылок. [Vitest](../../vitest.config.ts) заранее собирает его зависимость. [Превью](../../.storybook/preview.ts) подключает общие стили. Истории не запускают `bootstrap()` приложения и работают без перехвата MSW. Переключение [тем в панели](theming.md#storybook) проверяет отдельный локальный [тест Playwright](../../scripts/theme.browser.test.mjs).
 - [useUrlState](../../src/shared/lib/url-state/urlState.ts) использует `useSearchParams` из `react-router-dom`. В текущих маршрутах TanStack Router вызовов этого хука нет.
 
 ## Проверки в CI
 
-На PR в `master`, при push в `master` и при ручном запуске [CI](../../.github/workflows/ci.yml)
-проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)
+[CI](../../.github/workflows/ci.yml) запускается для PR в `master` и `development`,
+при push в эти ветки и вручную через `workflow_dispatch`.
+CI проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)
 (`12.30.1`). Зависимости устанавливаются с `--frozen-lockfile`. Только на PR Commitlint
 проверяет диапазон от базового коммита до вершины ветки PR.
 
