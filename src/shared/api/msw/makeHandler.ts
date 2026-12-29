@@ -1,12 +1,9 @@
 import type { HttpHandler, HttpResponseResolver } from 'msw/http'
 import { http } from 'msw/http'
 
-import type { Endpoint } from '@/shared/api/index'
+import type { AnyEndpoint } from '../endpoint'
 
-export function makeHandler(
-  endpoint: Endpoint<any, any, any, any>,
-  resolver: HttpResponseResolver,
-): HttpHandler {
+export function makeHandler(endpoint: AnyEndpoint, resolver: HttpResponseResolver): HttpHandler {
   switch (endpoint.method) {
     case 'GET':
       return http.get(endpoint.path, resolver)

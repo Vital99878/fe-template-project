@@ -1,4 +1,4 @@
-import { api } from '@/shared/api'
+import { endpoints } from '@/shared/api'
 import { apiQueryKey, useApiQuery } from '@/shared/api/reactQuery'
 import { PageQueryGuard } from '@/shared/ui/blocks'
 import { Button } from '@/shared/ui/button'
@@ -9,8 +9,8 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { Textarea } from '@/shared/ui/textarea'
 
 export function ProfileMePage() {
-  const queryKey = apiQueryKey(api.auth.me)
-  const q = useApiQuery(api.auth.me)
+  const queryKey = apiQueryKey(endpoints.auth.me)
+  const q = useApiQuery(endpoints.auth.me)
 
   return (
     <PageQueryGuard

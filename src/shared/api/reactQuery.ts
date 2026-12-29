@@ -1,93 +1,60 @@
 import type { QueryKey, UseMutationOptions, UseQueryOptions } from '@tanstack/react-query'
-import { mutationOptions, queryOptions, useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
-import type { Endpoint, InferPath, InferQuery, InferReq, InferRes } from './endpoint'
+import type { AnyEndpoint, Endpoint, InferRes } from './endpoint'
+import { assertRegistered } from './endpoints'
+import type { RequestArgs, WithoutParams } from './request'
 import { request } from './request'
 import type { AppError } from './types'
 
-type NoData = void | undefined | never
+type ReadEndpoint = Endpoint<void, unknown, unknown, unknown>
 
-type RequireOrForbid<TKey extends string, TValue> = [TValue] extends [NoData]
-  ? { [P in TKey]?: never }
-  : { [P in TKey]: TValue }
+type QueryArgs<T extends ReadEndpoint, TTail extends Array<unknown> = []> = [T] extends [
+  WithoutParams,
+]
+  ? [args?: RequestArgs<T>, ...TTail]
+  : [args: RequestArgs<T>, ...TTail]
 
-type QueryArgs<TEndpoint extends Endpoint<NoData, any, any, any>> = RequireOrForbid<
-  'path',
-  InferPath<TEndpoint>
-> &
-  RequireOrForbid<'query', InferQuery<TEndpoint>> & { config?: unknown } // намеренно не участвует в queryKey
+type QueryOptions<T extends ReadEndpoint> = Omit<
+  UseQueryOptions<InferRes<T>, AppError, InferRes<T>, QueryKey>,
+  'queryKey' | 'queryFn'
+>
 
-type MutationVars<TEndpoint extends Endpoint<any, any, any, any>> = RequireOrForbid<
-  'body',
-  InferReq<TEndpoint>
-> &
-  RequireOrForbid<'path', InferPath<TEndpoint>> &
-  RequireOrForbid<'query', InferQuery<TEndpoint>> & { config?: unknown }
-
-// ---------- queryKey ----------
-export function apiQueryKey<TEndpoint extends Endpoint<NoData, any, any, any>>(
-  endpoint: TEndpoint,
-  args?: QueryArgs<TEndpoint>,
-): QueryKey {
-  const base: Array<unknown> = [endpoint.method, endpoint.path]
-
+function queryKey(endpoint: ReadEndpoint, args?: { path?: unknown; query?: unknown }): QueryKey {
+  assertRegistered(endpoint)
+  const key: Array<unknown> = [endpoint.method, endpoint.path]
   if (args?.path !== undefined || args?.query !== undefined) {
-    base.push({ path: (args as any)?.path, query: (args as any)?.query })
+    key.push({ path: args.path, query: args.query })
   }
-
-  return base
+  return key
 }
 
-// ---------- query options ----------
-export function apiQueryOptions<TEndpoint extends Endpoint<NoData, any, any, any>>(
-  endpoint: TEndpoint,
-  args?: QueryArgs<TEndpoint>,
-  options?: Omit<
-    UseQueryOptions<InferRes<TEndpoint>, AppError, InferRes<TEndpoint>, QueryKey>,
-    'queryKey' | 'queryFn'
-  >,
+export function apiQueryKey<T extends ReadEndpoint>(endpoint: T, ...[args]: QueryArgs<T>) {
+  return queryKey(endpoint, args)
+}
+
+export function useApiQuery<T extends ReadEndpoint>(
+  endpoint: T,
+  ...[args, options]: QueryArgs<T, [options?: QueryOptions<T>]>
 ) {
-  return queryOptions({
-    queryKey: apiQueryKey(endpoint, args),
-    queryFn: () => request(endpoint, args as any),
+  return useQuery<InferRes<T>, AppError>({
     ...options,
+    queryKey: queryKey(endpoint, args),
+    queryFn: () => request(endpoint, args ?? ({} as RequestArgs<T>)),
   })
 }
 
-// ---------- hook ----------
-export function useApiQuery<TEndpoint extends Endpoint<NoData, any, any, any>>(
-  endpoint: TEndpoint,
-  args?: QueryArgs<TEndpoint>,
+export function useApiMutation<T extends AnyEndpoint>(
+  endpoint: T,
   options?: Omit<
-    UseQueryOptions<InferRes<TEndpoint>, AppError, InferRes<TEndpoint>, QueryKey>,
-    'queryKey' | 'queryFn'
-  >,
-) {
-  return useQuery(apiQueryOptions(endpoint, args, options))
-}
-
-// ---------- mutation options ----------
-export function apiMutationOptions<TEndpoint extends Endpoint<any, any, any, any>>(
-  endpoint: TEndpoint,
-  options?: Omit<
-    UseMutationOptions<InferRes<TEndpoint>, AppError, MutationVars<TEndpoint>, unknown>,
+    UseMutationOptions<InferRes<T>, AppError, RequestArgs<T>>,
     'mutationFn' | 'mutationKey'
   >,
 ) {
-  return mutationOptions({
+  assertRegistered(endpoint)
+  return useMutation<InferRes<T>, AppError, RequestArgs<T>>({
+    ...options,
     mutationKey: [endpoint.method, endpoint.path],
-    mutationFn: (vars: MutationVars<TEndpoint>) => request(endpoint, vars as any),
-    ...options,
+    mutationFn: (vars) => request(endpoint, vars),
   })
-}
-
-// ---------- hook ----------
-export function useApiMutation<TEndpoint extends Endpoint<any, any, any, any>>(
-  endpoint: TEndpoint,
-  options?: Omit<
-    UseMutationOptions<InferRes<TEndpoint>, AppError, MutationVars<TEndpoint>, unknown>,
-    'mutationFn' | 'mutationKey'
-  >,
-) {
-  return useMutation(apiMutationOptions(endpoint, options))
 }

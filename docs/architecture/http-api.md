@@ -1,0 +1,120 @@
+# HTTP-запросы и границы shared/api
+
+```mermaid
+flowchart TD
+    UI["Страница или хук приложения"] -.->|выбирает операцию| Registry["endpoints"]
+    UI -->|чтение| Q["useApiQuery"]
+    UI -->|изменение| M["useApiMutation"]
+    Q --> Query["TanStack Query"]
+    M --> Query
+    Query -->|"queryFn или mutationFn"| R["request"]
+    R -.->|проверяет регистрацию| Registry
+    R --> Client["httpClient · Axios"]
+    Boot["Запуск приложения или тестов"] --> Init["initApi"]
+    Init --> Attach["attachInterceptors"]
+    Attach -.->|настраивает один раз| Client
+    Client -->|без перехвата| Server["Сервер"]
+    Client -->|при перехвате| MSW["MSW"]
+    MSW -.->|те же операции| Registry
+```
+
+**L2 · Действует в этой ветке** · [Карта L1](overview.md#карта-l1). Сплошная стрелка показывает вызов,
+пунктир — зависимость от контракта или настройку. На схеме показан путь запроса при обращении к сети.
+Если данные в кеше актуальны, TanStack Query может вернуть их без HTTP-запроса.
+
+## Архитектурные требования
+
+1. **Одна операция — один контракт.** В [реестре](../../src/shared/api/endpoints.ts) закрытая функция
+   `defineEndpoint<Body, Response, Query, Path>` связывает метод и путь с типами входных данных и результата.
+   Отсутствующий параметр обозначаем `void`. Хуки и [обработчики MSW](../../src/shared/api/msw/handlers.ts)
+   используют один объект из `endpoints`.
+2. **Для прикладного кода есть два способа отправить запрос.** Читаем через `useApiQuery`, изменяем данные
+   через `useApiMutation`. Хуки вызываем в компонентах или собственных React-хуках. Из обработчика события
+   вызываем `mutate`. Для подготовки данных вне React отдельного публичного клиента пока нет.
+3. **Кеш зависит от операции и её параметров.** Для инвалидации вызываем `apiQueryKey` с теми же `path` и
+   `query`, что и при чтении. Тайм-аут и сигнал отмены в ключ не входят. Ключ и функции отправки задают
+   [обёртки TanStack Query](../../src/shared/api/reactQuery.ts).
+4. **Транспорт закрыт.** Только [request](../../src/shared/api/request.ts) отправляет запрос через
+   [httpClient](../../src/shared/api/httpClient.ts). Он подставляет и кодирует параметры пути, передаёт
+   `query` и `body`, возвращает `undefined` при 204. Из `config` принимает только `timeout` и `signal`.
+   Подменить URL или метод через `config` нельзя.
+5. **Инициализация отделена от запросов.** [initApi](../../src/shared/api/init.ts) один раз подключает
+   [перехватчик](../../src/shared/api/interceptors.ts) к клиенту. Ошибки по-прежнему приводятся к `AppError`.
+   Поведение интерфейса при сбое описано на [схеме профиля](overview.md#профиль-l2).
+
+## Кто что импортирует
+
+| Точка входа                                                       | Потребитель                                                          | Назначение                                                                                                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`@/shared/api`](../../src/shared/api/index.ts)                   | Прикладной код                                                       | `endpoints`, типы контрактов и ошибок. `normalizeError` нужен существующему [toAppError](../../src/shared/lib/errors/toAppError.ts). |
+| [`@/shared/api/reactQuery`](../../src/shared/api/reactQuery.ts)   | React-компоненты и хуки                                              | `useApiQuery`, `useApiMutation` и `apiQueryKey`. Последний только формирует ключ.                                                    |
+| [`@/shared/api/init`](../../src/shared/api/init.ts)               | [main.tsx](../../src/main.tsx) и [setup.ts](../../src/test/setup.ts) | `initApi` до первого запроса.                                                                                                        |
+| [`@/shared/api/msw`](../../src/shared/api/msw/index.ts)           | `main.tsx`                                                           | Динамический импорт `startMsw` при включённых моках в разработке.                                                                    |
+| [`@/shared/api/msw/testing`](../../src/shared/api/msw/testing.ts) | Тесты                                                                | Сервер, временные обработчики и сброс данных.                                                                                        |
+
+Внутренние тесты в `src/shared/api/__tests__` могут напрямую проверять транспорт. Для остальных тестов
+действуют публичные точки входа. За пределами модуля правила одинаковы для алиасов и относительных путей.
+
+## Пример с профилем
+
+```ts
+import { useQueryClient } from '@tanstack/react-query'
+
+import { endpoints } from '@/shared/api'
+import { apiQueryKey, useApiMutation, useApiQuery } from '@/shared/api/reactQuery'
+
+export function useProfile() {
+  const client = useQueryClient()
+  const profile = useApiQuery(endpoints.auth.me)
+  const update = useApiMutation(endpoints.auth.updateMe, {
+    onSuccess: () => client.invalidateQueries({ queryKey: apiQueryKey(endpoints.auth.me) }),
+  })
+
+  return { profile, save: (name: string) => update.mutate({ body: { name } }) }
+}
+```
+
+При сохранении имени `PATCH /me` возвращает 204. После инвалидации активный запрос `GET /me` получает
+обновлённый профиль. Это проверяет [интеграционный тест](../../src/test/msw-mutation.invalidate.test.tsx).
+
+## Как проверяем границы
+
+```mermaid
+flowchart TD
+    A["Зависимость прикладного кода"] --> Kind{"Что используется?"}
+    Kind -->|реестр или обёртки| Pass["Разрешено"]
+    Kind -->|инициализация или MSW| Owner{"Файл разрешён таблицей?"}
+    Owner -->|да| Pass
+    Owner -->|нет| Stop["Ошибка ESLint"]
+    Kind -->|внутренний файл| Stop
+    Kind -->|Axios, fetch или сырые хуки| Stop
+```
+
+**L3 · Действует в этой ветке.** Стрелки показывают решение [правил ESLint](../../eslint/architecture.js)
+для исходников в `src`. Внутри модуля импорт `request` разрешён обёрткам, импорт `httpClient` — транспорту
+и инициализации, импорт `attachInterceptors` — инициализации. Исключение составляют тесты самого модуля.
+
+| Правило                   | Проблема                                                   | Почему TypeScript пропускает                     | Нарушение и исправление                                                  | Исключения                                                                                           | Блокирует CI |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------ |
+| `boundaries/dependencies` | Обход общего транспорта и зависимость от внутренних файлов | Путь существует, экспорт типизирован             | Импорт `@/shared/api/request` в странице → хук из `reactQuery`           | Доступ по таблице и внутренние тесты. Axios нужен в `httpClient`, `interceptors` и `normalizeError`. | Да           |
+| `no-restricted-imports`   | Параллельные способы выполнять запросы                     | Прямой вызов хука TanStack корректно типизирован | Импорт `useQuery` или `useMutation` → `useApiQuery` или `useApiMutation` | Оба исходных хука импортирует только `reactQuery.ts`. `useQueryClient` разрешён.                     | Да           |
+| `no-restricted-globals`   | Запрос обходит клиент и перехватчик                        | `fetch` есть в типах DOM                         | `window.fetch('/me')` → `useApiQuery(endpoints.auth.me)`                 | В проверяемых исходниках исключений нет. Правило охватывает и сторонние URL.                         | Да           |
+
+Все три правила имеют уровень `error` и входят в `pnpm run check`. ESLint проверяет известные зависимости
+и обращения к глобальному `fetch`. Динамически вычисленные пути и произвольные сетевые библиотеки требуют
+отдельного рассмотрения на ревью.
+
+### Что проверяется помимо импортов
+
+- **TypeScript.** [Закрытый ключ типа](../../src/shared/api/endpoint.ts) исключает обычный объект
+  `{ method, path }`. [Проверки типов](../../src/shared/api/__tests__/contract.types.ts) требуют `id` для
+  `users.byId` и правильный тип `body.name`. Они выполняются при `pnpm run build`.
+- **Во время выполнения.** Копия `{ ...endpoints.auth.me }` сохраняет тип. Реестр сверяет ссылку на
+  исходный объект до обращения к кешу или отправки. [Тесты контракта](../../src/shared/api/__tests__/contract.test.ts)
+  проверяют отказ для копии, допустимые поля `config` и повторную инициализацию. DTO описывают ожидаемые типы.
+  Содержимое ответа сервера в рантайме по схеме не валидируется.
+- **Регрессии правил.** `pnpm run test:boundaries` запускает [разрешённые и запрещённые примеры](../../scripts/api-boundaries.test.mjs)
+  на реальном конфиге проекта. В `pnpm run test:app` входят проверки [параметров и поиска](../../src/shared/api/__tests__/users.msw.test.ts)
+  и [ошибки 500](../../src/test/msw-query.error.test.tsx).
+
+[Как добавить операцию](../../README.md#работа-с-api-и-msw) · [Сценарии MSW](../msw.md) · [Проверки в CI](overview.md#проверки-в-ci)

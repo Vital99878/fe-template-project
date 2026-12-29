@@ -1,6 +1,7 @@
 # Архитектура приложения
 
 Карта показывает, как приложение запускается в браузере и получает данные для `/profile/me`.
+[HTTP-запросы и границы shared/api](http-api.md) показывают путь чтения и изменения данных.
 Ниже разобран [повторный запрос после ошибки](#профиль-l2).
 
 ## Карта L1
@@ -22,8 +23,8 @@ flowchart TD
     Query <-->|queryFn| Client["request → httpClient<br/>Axios"]
     Client <-->|без перехвата| Server["Сервер API"]
     Client <-->|"перехват GET /me"| Mock["MSW · handlers"]
-    Page -.->|api.auth.me| Registry["Typed Endpoint Registry"]
-    Mock -.->|api.auth.me| Registry
+    Page -.->|endpoints.auth.me| Registry["Typed Endpoint Registry"]
+    Mock -.->|endpoints.auth.me| Registry
 ```
 
 **Легенда.** Сплошная стрелка показывает следующий шаг. Двусторонняя — вызов и возврат данных
@@ -39,7 +40,7 @@ flowchart TD
 При включённых моках на `GET /me` отвечает обработчик MSW. Без перехвата Axios обращается
 к `VITE_API_BASE_URL` или, если адрес не задан, к тому же сайту.
 
-[Страница профиля](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт `api.auth.me` в
+[Страница профиля](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт `endpoints.auth.me` в
 `useApiQuery`. Один контракт задаёт ключ кеша, метод и путь для Axios и
 [правило перехвата MSW](../../src/shared/api/msw/makeHandler.ts). Ответ возвращается через
 Axios и `request` в кеш `QueryClient`. Режим темы хранит [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx),
@@ -51,7 +52,7 @@ Axios и `request` в кеш `QueryClient`. Режим темы хранит [Th
 
 | Блок                        | Ответственность                                                              | Код                                                                                                                                                                      | Проверка                                                                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Запуск                      | Настроить Axios и при включённых моках дождаться MSW перед рендером `App`    | [main.tsx](../../src/main.tsx), [initApi](../../src/app/providers/initApi.ts), [плагин Vite](../../vite.config.ts)                                                       | Вручную сравнить перехват `GET /me` в dev с `VITE_MSW=on` и без него                                                          |
+| Запуск                      | Настроить Axios и при включённых моках дождаться MSW перед рендером `App`    | [main.tsx](../../src/main.tsx), [initApi](../../src/shared/api/init.ts), [плагин Vite](../../vite.config.ts)                                                             | Вручную сравнить перехват `GET /me` в dev с `VITE_MSW=on` и без него                                                          |
 | Провайдеры                  | Предоставить тему и клиент запросов, перехватить ошибки вне границы маршрута | [App](../../src/app/App.tsx), [QueryProvider](../../src/app/providers/QueryProvider.tsx), [AppErrorBoundary](../../src/app/providers/errorBoundary/AppErrorBoundary.tsx) | [Тема и загрузка профиля](../../src/app.test.tsx)                                                                             |
 | TanStack Router и интерфейс | Выбрать маршрут из дерева и показать страницу в `Outlet`                     | [router](../../src/app/router/router.ts), [корень](../../src/routes/__root.tsx), [маршрут](../../src/routes/profile/me.tsx)                                              | [Меню и переход по ссылке Profile](../../src/app.test.tsx)                                                                    |
 | Состояние                   | Сформировать ключ, выполнить запрос при необходимости и сохранить результат  | [QueryClient](../../src/app/providers/queryClient.ts), [useApiQuery](../../src/shared/api/reactQuery.ts)                                                                 | [Чтение](../../src/test/msw-query.smoke.test.tsx), [инвалидация после PATCH](../../src/test/msw-mutation.invalidate.test.tsx) |
@@ -129,7 +130,7 @@ CI проверяет версию Node.js (26.x) и сверяет версию
 (`12.30.1`). Зависимости устанавливаются с `--frozen-lockfile`. Только на PR Commitlint
 проверяет диапазон от базового коммита до вершины ветки PR.
 
-Во всех запусках выполняются тест форматтера, `pnpm run check` (lock-файлы, Prettier, ESLint),
+Во всех запусках выполняются тест форматтера, `pnpm run check` (lock-файлы, Prettier, ESLint и [тесты границ](../../scripts/api-boundaries.test.mjs)),
 `pnpm run test:app` и `pnpm run build` (Vite и `tsc` с [noEmit](../../tsconfig.json)).
 После установки Chromium CI выполняет `pnpm run test:storybook` и `pnpm run build-storybook`.
 [Команды для локальной проверки](../../README.md#проверки-и-сборка).

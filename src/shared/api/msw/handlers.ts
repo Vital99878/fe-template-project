@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw/http'
 
-import { api } from '@/shared/api/endpoints'
+import type { InferReq } from '../endpoint'
+import { endpoints } from '../endpoints'
 
 import { getUserById, searchUsers } from './db/usersDb'
 import { getEnum, getInt, getString } from './lib/query'
@@ -9,14 +10,14 @@ import { getMe, patchMe } from './state'
 import { withScenario } from './withScenario'
 
 export const handlers = [
-  withScenario(api.auth.me, {
+  withScenario(endpoints.auth.me, {
     happy: async () => await jsonOk(getMe()),
     forbidden: () => jsonError(403, 'No access'),
   }),
 
-  withScenario(api.auth.updateMe, {
+  withScenario(endpoints.auth.updateMe, {
     happy: async ({ request }) => {
-      const body = (await request.json()) as { name: string }
+      const body = (await request.json()) as InferReq<typeof endpoints.auth.updateMe>
 
       // ✅ stateful mock: меняем "профиль"
       patchMe({ name: body.name })
@@ -28,7 +29,7 @@ export const handlers = [
   }),
 
   // ✅ path params: /users/:id
-  withScenario(api.users.byId, {
+  withScenario(endpoints.users.byId, {
     happy: ({ params }) => {
       const id = String(params.id)
       const user = getUserById(id)
@@ -38,7 +39,7 @@ export const handlers = [
   }),
 
   // ✅ query params: /users?q=&page=&limit=&sort=&order=
-  withScenario(api.users.search, {
+  withScenario(endpoints.users.search, {
     happy: ({ request }) => {
       const url = new URL(request.url)
 

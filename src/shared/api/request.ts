@@ -1,64 +1,44 @@
-import type { AxiosRequestConfig } from 'axios'
-
-import type { Endpoint, InferPath, InferQuery, InferReq, InferRes } from './endpoint'
+import type { AnyEndpoint, Endpoint, InferPath, InferQuery, InferReq, InferRes } from './endpoint'
+import { assertRegistered } from './endpoints'
 import { httpClient } from './httpClient'
 
-type RequestOptions = Omit<AxiosRequestConfig, 'url' | 'method' | 'data' | 'params'>
-
-type NoData = void | undefined | never
-
-type RequireOrForbid<TKey extends string, TValue> = [TValue] extends [NoData]
+type Argument<TKey extends string, T> = [T] extends [void]
   ? { [P in TKey]?: never }
-  : { [P in TKey]: TValue }
+  : { [P in TKey]: T }
 
-type Args<TEndpoint extends Endpoint<any, any, any, any>> = RequireOrForbid<
-  'body',
-  InferReq<TEndpoint>
-> &
-  RequireOrForbid<'query', InferQuery<TEndpoint>> &
-  RequireOrForbid<'path', InferPath<TEndpoint>> & { config?: RequestOptions }
+export type RequestArgs<T extends AnyEndpoint> = Argument<'body', InferReq<T>> &
+  Argument<'query', InferQuery<T>> &
+  Argument<'path', InferPath<T>> & {
+    config?: { signal?: AbortSignal; timeout?: number }
+  }
 
-type PathParamValue = string | number
-type PathParams = Partial<Record<string, PathParamValue>>
+export type WithoutParams = Endpoint<void, unknown, void, void>
 
-// компиляция пути вида /users/:id
-function compilePath(template: string, params: PathParams) {
+function compilePath(template: string, params: unknown) {
   return template.replace(/:([A-Za-z0-9_]+)/g, (_, key: string) => {
-    const value = params[key]
-    if (value === undefined) {
+    const value: unknown =
+      params && typeof params === 'object' ? Reflect.get(params, key) : undefined
+    if (typeof value !== 'string' && typeof value !== 'number') {
       throw new Error(`Missing path param: ${key}`)
     }
     return encodeURIComponent(String(value))
   })
 }
 
-// 1) Ничего не требуется: body/query/path отсутствуют
-export function request<TEndpoint extends Endpoint<NoData, any, NoData, NoData>>(
-  endpoint: TEndpoint,
-  args?: { config?: RequestOptions },
-): Promise<InferRes<TEndpoint>>
-
-// 2) Всё остальное: если где-то задан тип — это требуется в args
-export function request<TEndpoint extends Endpoint<any, any, any, any>>(
-  endpoint: TEndpoint,
-  args: Args<TEndpoint>,
-): Promise<InferRes<TEndpoint>>
-
-export async function request<TEndpoint extends Endpoint<any, any, any, any>>(
-  endpoint: TEndpoint,
-  args?: any,
-): Promise<InferRes<TEndpoint>> {
-  const url = args?.path
-    ? compilePath(endpoint.path, args.path as Record<string, string | number>)
-    : endpoint.path
-
-  const { data, status } = await httpClient.request<InferRes<TEndpoint>>({
-    url,
+export function request<T extends WithoutParams>(endpoint: T): Promise<InferRes<T>>
+export function request<T extends AnyEndpoint>(
+  endpoint: T,
+  args: RequestArgs<NoInfer<T>>,
+): Promise<InferRes<T>>
+export async function request<T extends AnyEndpoint>(endpoint: T, args?: RequestArgs<T>) {
+  assertRegistered(endpoint)
+  const { data, status } = await httpClient.request<InferRes<T>>({
     method: endpoint.method,
+    url: compilePath(endpoint.path, args?.path),
     params: args?.query,
     data: args?.body,
-    ...args?.config,
+    signal: args?.config?.signal,
+    timeout: args?.config?.timeout,
   })
-
-  return (status === 204 ? undefined : data) as InferRes<TEndpoint>
+  return status === 204 ? undefined : data
 }

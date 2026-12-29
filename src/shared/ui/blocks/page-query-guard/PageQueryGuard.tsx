@@ -32,13 +32,13 @@ type Props<TData> = {
  *
  * Пример:
  * ```tsx
- * import { api } from '@/shared/api'
+ * import { endpoints } from '@/shared/api'
  * import { useApiQuery, apiQueryKey } from '@/shared/api/reactQuery'
  * import { PageQueryGuard } from '@/shared/ui/blocks'
  *
  * export function ProfileMePage() {
- *   const q = useApiQuery(api.auth.me)
- *   const key = apiQueryKey(api.auth.me)
+ *   const q = useApiQuery(endpoints.auth.me)
+ *   const key = apiQueryKey(endpoints.auth.me)
  *
  *   return (
  *     <PageQueryGuard

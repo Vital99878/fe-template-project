@@ -10,6 +10,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import pluginRouter from '@tanstack/eslint-plugin-router'
 import pluginQuery from '@tanstack/eslint-plugin-query'
 
+import architecture from './eslint/architecture.js'
+
 export default [
   {
     ignores: [
@@ -36,31 +38,6 @@ export default [
   eslintConfigPrettier,
   {
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/src/**'],
-              message: 'Не используйте пути с /src/ в импортах, используйте алиасы',
-            },
-            {
-              group: ['@/features/*/*'],
-              message:
-                'Импортируйте из папки фичи через index.ts (import { Something } from "@/features/feature-name")',
-            },
-            {
-              group: ['@/shared/ui/*/*'],
-              message: 'UI компоненты должны импортироваться через shared/ui/index.ts',
-            },
-            {
-              group: ['@/shared/api/*/*'],
-              message:
-                'Импортируйте из shared/api подмодулей через их index.ts (например "@/shared/api/msw")',
-            },
-          ],
-        },
-      ],
       // сортировка import'ов
       'simple-import-sort/imports': [
         'error',
@@ -106,4 +83,5 @@ export default [
   },
 
   ...storybook.configs['flat/recommended'],
+  ...architecture,
 ]

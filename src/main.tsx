@@ -2,8 +2,8 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 
 import { App } from '@/app/App'
-import { initApi } from '@/app/providers/initApi'
 
+import { initApi } from '@/shared/api/init'
 import reportWebVitals from '@/shared/lib/reportWebVitals'
 
 async function bootstrap() {

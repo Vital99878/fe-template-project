@@ -8,7 +8,8 @@ flowchart TD
     Start --> Enable["await network.enable()"]
     Gate -->|нет| UI["Рендер App"]
     Enable --> UI
-    Tests["Vitest · app"] --> Node["Node.js · setupServer()"]
+    Tests["Vitest · app"] --> Entry["msw/testing"]
+    Entry --> Node["Node.js · setupServer()"]
     Node --> Listen["beforeAll · server.listen()"]
     Listen --> Run["Тест"]
     Run --> Reset["afterEach · сброс"]
@@ -39,6 +40,7 @@ flowchart TD
 [Endpoint Registry](../src/shared/api/endpoints.ts). [Сценарий](../src/shared/api/msw/mockConfig.ts)
 для пары «метод и путь» имеет приоритет над общим. По умолчанию действует `happy`.
 
+В приложении реестр называется `endpoints`. Для совместимости в консоли он доступен как `window.__msw.api`.
 В консоли браузера на странице `/profile/me` можно задать ошибку только для чтения профиля.
 
 ```js
@@ -60,19 +62,20 @@ location.reload()
 
 `pnpm run test:app` запускает [проект Vitest](../vitest.config.ts) в jsdom.
 [Сервер MSW](../src/shared/api/msw/server.ts) получает те же обработчики API.
+Тесты импортируют сервер, сброс и `makeHandler` через [`@/shared/api/msw/testing`](../src/shared/api/msw/testing.ts).
 [Настройка тестов](../src/test/setup.ts) включает `onUnhandledFrame: 'error'`.
 После каждого теста сбрасываются временные обработчики, сценарии и данные.
 После всех тестов файла сервер закрывается.
 
 ## Новый запрос
 
-1. Опишите метод, путь и типы в реестре. Добавьте в `handlers` правило
+1. Опишите метод, путь и типы в [реестре операций](architecture/http-api.md). Добавьте в `handlers` правило
    [withScenario](../src/shared/api/msw/withScenario.ts) с обязательным сценарием `happy`.
 2. Используйте [готовые ответы](../src/shared/api/msw/responses.ts) и при необходимости
    [разбор параметров](../src/shared/api/msw/lib/query.ts). Пример для `GET /me` взят из обработчиков.
 
 ```ts
-withScenario(api.auth.me, {
+withScenario(endpoints.auth.me, {
   happy: async () => await jsonOk(getMe()),
   forbidden: () => jsonError(403, 'No access'),
 })

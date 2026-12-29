@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { api, request } from '@/shared/api'
 import { toAppError } from '@/shared/lib/errors/toAppError'
+
+import { endpoints } from '../endpoints'
+import { request } from '../request'
 
 describe('MSW users examples', () => {
   it('GET /users/:id -> 404 for unknown id', async () => {
     try {
-      await request(api.users.byId, { path: { id: '999' } })
+      await request(endpoints.users.byId, { path: { id: '999' } })
       expect.fail('Expected request to throw')
     } catch (err) {
       const e = toAppError(err)
@@ -17,7 +19,7 @@ describe('MSW users examples', () => {
   })
 
   it('GET /users search -> supports q + pagination', async () => {
-    const page1 = await request(api.users.search, {
+    const page1 = await request(endpoints.users.search, {
       query: { q: 'вит', page: 1, limit: 5, sort: 'name', order: 'asc' },
     })
 
@@ -35,7 +37,7 @@ describe('MSW users examples', () => {
     }
 
     // Проверим, что page=2 реально даёт другой срез (если данных достаточно)
-    const page2 = await request(api.users.search, {
+    const page2 = await request(endpoints.users.search, {
       query: { q: 'вит', page: 2, limit: 5, sort: 'name', order: 'asc' },
     })
 

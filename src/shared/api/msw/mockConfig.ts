@@ -1,7 +1,15 @@
-import type { Endpoint } from '@/shared/api/endpoint'
+import type { AnyEndpoint } from '../endpoint'
 
-export type MockScenario =
-  'happy' | 'unauthorized' | 'forbidden' | 'serverError' | 'networkError' | 'timeout'
+export const scenario = {
+  forbidden: 'forbidden',
+  happy: 'happy',
+  networkError: 'networkError',
+  serverError: 'serverError',
+  timeout: 'timeout',
+  unauthorized: 'unauthorized',
+} as const
+
+export type MockScenario = keyof typeof scenario
 
 export type EndpointKey = string
 
@@ -40,7 +48,7 @@ function saveToStorage() {
   }
 }
 
-export function endpointKey(endpoint: Endpoint<any, any, any, any>): EndpointKey {
+export function endpointKey(endpoint: AnyEndpoint): EndpointKey {
   return `${endpoint.method} ${endpoint.path}`
 }
 
@@ -63,7 +71,7 @@ export function setDefaultScenario(s: MockScenario) {
   saveToStorage()
 }
 
-export function setEndpointScenario(endpoint: Endpoint<any, any, any, any>, s?: MockScenario) {
+export function setEndpointScenario(endpoint: AnyEndpoint, s?: MockScenario) {
   const key = endpointKey(endpoint)
   const endpoints = { ...config.endpoints }
 
@@ -74,7 +82,7 @@ export function setEndpointScenario(endpoint: Endpoint<any, any, any, any>, s?: 
   saveToStorage()
 }
 
-export function resolveScenario(endpoint: Endpoint<any, any, any, any>): MockScenario {
+export function resolveScenario(endpoint: AnyEndpoint): MockScenario {
   const key = endpointKey(endpoint)
   return config.endpoints[key] ?? config.defaultScenario
 }

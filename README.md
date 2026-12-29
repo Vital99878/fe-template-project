@@ -41,7 +41,8 @@ pnpm exec playwright install chromium --only-shell
 | Команда                                             | Что делает                                                                             |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                     |
-| `pnpm run check`                                    | Проверяет lock-файлы, форматирование Prettier и правила ESLint                         |
+| `pnpm run check`                                    | Проверяет lock-файлы, Prettier, ESLint и запускает тесты границ                        |
+| `pnpm run test:boundaries`                          | Проверяет разрешённые и запрещённые импорты и вызовы на примерах                       |
 | `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                         |
 | `pnpm test`                                         | Запускает оба проекта Vitest                                                           |
 | `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                         |
@@ -87,22 +88,24 @@ pnpm exec playwright install chromium --only-shell
 
 ## Работа с API и MSW
 
-[Typed Endpoint Registry](src/shared/api/endpoints.ts) описывает метод, путь и типы каждого запроса.
-[Клиент запросов](src/shared/api/request.ts) подставляет параметры пути и передаёт запрос в Axios.
-[Обёртки TanStack Query](src/shared/api/reactQuery.ts) используют тот же реестр для запросов,
-мутаций и ключей кеша.
+В компонентах и хуках выбирайте операцию из [реестра](src/shared/api/endpoints.ts).
+Используйте `useApiQuery` для чтения и `useApiMutation` для изменений.
+[Схема запросов и правила импорта](docs/architecture/http-api.md) объясняют, где проходит граница модуля.
 
 ```ts
-import { api, request } from '@/shared/api'
+import { endpoints } from '@/shared/api'
+import { useApiMutation, useApiQuery } from '@/shared/api/reactQuery'
 
-const profile = await request(api.auth.me)
-const user = await request(api.users.byId, { path: { id: '1' } })
+export function useProfile() {
+  const profile = useApiQuery(endpoints.auth.me)
+  const update = useApiMutation(endpoints.auth.updateMe)
+  return { profile, update }
+}
 ```
 
-Чтобы добавить запрос, объявите его в реестре через `endpoint<Body, Response, Query, Path>`.
-Для отсутствующих данных используйте `void`. Затем добавьте сценарий в
-[обработчики MSW](src/shared/api/msw/handlers.ts) и тест по примеру
-[поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
+Чтобы добавить запрос, объявите его в `endpoints.ts` через `defineEndpoint<Body, Response, Query, Path>`.
+Для отсутствующих данных используйте `void`. Добавьте [сценарий MSW](docs/msw.md#новый-запрос)
+и тест по примеру [поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
 
 При `VITE_MSW=on` в режиме разработки [плагин MSW 3 для Vite](vite.config.ts) предоставляет
 `virtual:msw`. Приложение [включает перехват](src/shared/api/msw/start.ts) до первого рендера.

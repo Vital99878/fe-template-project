@@ -3,11 +3,9 @@ import { render, screen } from '@testing-library/react'
 import { HttpResponse } from 'msw/http'
 import { describe, expect, it } from 'vitest'
 
-import { api } from '@/shared/api'
-import { makeHandler } from '@/shared/api/msw'
+import { endpoints } from '@/shared/api'
+import { makeHandler, server } from '@/shared/api/msw/testing'
 import { useApiQuery } from '@/shared/api/reactQuery'
-
-import { server } from '../shared/api/msw/server'
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -19,7 +17,7 @@ function createTestQueryClient() {
 }
 
 function MeError() {
-  const q = useApiQuery(api.auth.me)
+  const q = useApiQuery(endpoints.auth.me)
 
   if (q.status === 'pending') return <div>loading</div>
   if (q.status === 'error') {
@@ -40,7 +38,7 @@ describe('MSW + React Query (error)', () => {
   it('maps 500 response to AppError', async () => {
     // Переопределяем handler только для этого теста: /me => 500
     server.use(
-      makeHandler(api.auth.me, () => {
+      makeHandler(endpoints.auth.me, () => {
         return HttpResponse.json(
           { message: 'Backend exploded' },
           { status: 500, headers: { 'x-request-id': 'req-1' } },

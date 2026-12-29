@@ -1,27 +1,21 @@
 import type { HttpMethod } from './types'
 
+// Ключ существует только в системе типов. Обычная пара method/path не является контрактом.
+declare const contract: unique symbol
+
 export type Endpoint<TReq, TRes, TQuery = void, TPath = void> = {
-  method: HttpMethod
-  path: string
-  // purely for typing
-  __req?: TReq
-  __res?: TRes
-  __query?: TQuery
-  __path?: TPath
+  readonly method: HttpMethod
+  readonly path: string
+  readonly [contract]: {
+    body: TReq
+    response: TRes
+    query: TQuery
+    path: TPath
+  }
 }
 
-export function endpoint<TReq = void, TRes = void, TQuery = void, TPath = void>(
-  method: HttpMethod,
-  path: string,
-): Endpoint<TReq, TRes, TQuery, TPath> {
-  return { method, path }
-}
-
-export type InferReq<TEndpoint> =
-  TEndpoint extends Endpoint<infer TReq, any, any, any> ? TReq : never
-export type InferRes<TEndpoint> =
-  TEndpoint extends Endpoint<any, infer TRes, any, any> ? TRes : never
-export type InferQuery<TEndpoint> =
-  TEndpoint extends Endpoint<any, any, infer TQuery, any> ? TQuery : never
-export type InferPath<TEndpoint> =
-  TEndpoint extends Endpoint<any, any, any, infer TPath> ? TPath : never
+export type AnyEndpoint = Endpoint<unknown, unknown, unknown, unknown>
+export type InferReq<T extends AnyEndpoint> = T[typeof contract]['body']
+export type InferRes<T extends AnyEndpoint> = T[typeof contract]['response']
+export type InferQuery<T extends AnyEndpoint> = T[typeof contract]['query']
+export type InferPath<T extends AnyEndpoint> = T[typeof contract]['path']

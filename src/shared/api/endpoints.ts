@@ -1,10 +1,8 @@
-import type { MockScenario } from './msw/mockConfig'
-import { endpoint } from './endpoint'
+import type { AnyEndpoint, Endpoint } from './endpoint'
+import type { HttpMethod } from './types'
 
-// Пример типов (потом заменишь на реальные)
 export type GetMeResponse = { id: string; name: string }
 export type UpdateMeRequest = { name: string }
-export type UpdateMeResponse = { ok: true }
 export type User = { id: string; name: string; email: string; createdAt: string }
 export type UsersBySearch = { limit: number; page: number; total: number; items: Array<User> }
 export type QueryToSearchUsers = {
@@ -15,24 +13,32 @@ export type QueryToSearchUsers = {
   order?: string
 }
 
-export const api = {
-  auth: {
-    me: endpoint<void, GetMeResponse>('GET', '/me'),
-    updateMe: endpoint<UpdateMeRequest, void>('PATCH', '/me'),
-  },
-  users: {
-    // path params пример
-    byId: endpoint<void, User, void, { id: string }>('GET', '/users/:id'),
-    // query params пример
-    search: endpoint<void, UsersBySearch, QueryToSearchUsers, void>('GET', '/users'),
-  },
-} as const
+// Только реестр создаёт контракты. DTO нужны компилятору, в рантайме остаются метод и путь.
+function defineEndpoint<TReq, TRes, TQuery = void, TPath = void>(
+  method: HttpMethod,
+  path: string,
+): Endpoint<TReq, TRes, TQuery, TPath> {
+  return Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>
+}
 
-export const scenario: Record<MockScenario, MockScenario> = {
-  forbidden: 'forbidden',
-  happy: 'happy',
-  networkError: 'networkError',
-  serverError: 'serverError',
-  timeout: 'timeout',
-  unauthorized: 'unauthorized',
+export const endpoints = Object.freeze({
+  auth: Object.freeze({
+    me: defineEndpoint<void, GetMeResponse>('GET', '/me'),
+    updateMe: defineEndpoint<UpdateMeRequest, void>('PATCH', '/me'),
+  }),
+  users: Object.freeze({
+    byId: defineEndpoint<void, User, void, { id: string }>('GET', '/users/:id'),
+    search: defineEndpoint<void, UsersBySearch, QueryToSearchUsers>('GET', '/users'),
+  }),
+})
+
+// Копия через spread сохраняет статический тип, но не принадлежит реестру.
+const registered = new Set<AnyEndpoint>(
+  Object.values(endpoints).flatMap((group) => Object.values(group)),
+)
+
+export function assertRegistered(endpoint: AnyEndpoint) {
+  if (!registered.has(endpoint)) {
+    throw new TypeError('Unknown endpoint. Select an operation from endpoints.')
+  }
 }

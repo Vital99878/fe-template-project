@@ -51,6 +51,17 @@
 пользователя шаблона изменения в [Unreleased](CHANGELOG.md#unreleased). Отдельно укажи
 несовместимости и шаги перехода. Публикуй тег и GitHub Release только по явному поручению.
 
+## HTTP-запросы
+
+Сначала сверь [схемы и точки входа](docs/architecture/http-api.md). При изменении границы
+сначала обнови диаграмму, затем код, [правила ESLint](eslint/architecture.js) и примеры нарушений.
+Объявляй операции только в `endpoints`. В прикладном коде используй `useApiQuery` и `useApiMutation`,
+для ключей кеша — `apiQueryKey`. Не вызывай напрямую `request`, Axios или `fetch`.
+Не экспортируй транспорт и фабрику контрактов. Подключай `initApi` только в `main.tsx` и `src/test/setup.ts`.
+Для серверных моков в тестах используй `@/shared/api/msw/testing`.
+Проверь `pnpm run check` (включает `test:boundaries`), `pnpm run test:app` и `pnpm run build`.
+Добавляй пример разрешённого и запрещённого использования для каждого нового ограничения.
+
 ## Архитектура и диаграммы
 
 Перед архитектурным изменением открой [обзор](docs/architecture/overview.md),
@@ -60,7 +71,7 @@
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Запуск, маршруты, провайдеры | [Карта L1](docs/architecture/overview.md#карта-l1) и [структура приложения](README.md#структура-приложения)     |
 | Состояние и ошибки страницы  | [Профиль L2](docs/architecture/overview.md#профиль-l2) и [блоки интерфейса](src/shared/ui/blocks/readme.md)     |
-| API и моки                   | [Контракты и запросы](README.md#работа-с-api-и-msw) и [MSW](docs/msw.md)                                        |
+| API и моки                   | [HTTP-запросы L2 и правила импорта L3](docs/architecture/http-api.md) и [MSW](docs/msw.md)                      |
 | Состав UI и доступность      | [Композиция L2 и меню L3](docs/architecture/ui-components.md) и [проверки](docs/NFR%20ДЛЯ%20UI,%20UX.md)        |
 | Компоненты интерфейса        | [Стилизация L2](docs/architecture/styling.md) и [базовые компоненты](src/shared/ui/readme.md)                   |
 | Темизация                    | [Темизация L2](docs/architecture/theming.md) и [общий модуль](src/shared/lib/theme/index.ts)                    |

@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
     Page["ProfileMePage"] -->|useApiQuery| Query["TanStack Query"]
-    Page -.->|api.auth.me| Registry["Typed Endpoint Registry"]
+    Page -.->|endpoints.auth.me| Registry["Typed Endpoint Registry"]
 ```
 
 **Легенда.** Сплошная стрелка — вызов. Пунктир ведёт от потребителя к контракту.

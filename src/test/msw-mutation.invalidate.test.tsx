@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { api } from '@/shared/api'
+import { endpoints } from '@/shared/api'
 import { apiQueryKey, useApiMutation, useApiQuery } from '@/shared/api/reactQuery'
 
 function createClient() {
@@ -17,11 +17,11 @@ function createClient() {
 
 function Profile() {
   const qc = useQueryClient()
-  const me = useApiQuery(api.auth.me)
+  const me = useApiQuery(endpoints.auth.me)
 
-  const upd = useApiMutation(api.auth.updateMe, {
+  const upd = useApiMutation(endpoints.auth.updateMe, {
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: apiQueryKey(api.auth.me) })
+      await qc.invalidateQueries({ queryKey: apiQueryKey(endpoints.auth.me) })
     },
   })
 

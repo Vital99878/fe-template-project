@@ -1,7 +1,7 @@
 import type { HttpHandler, HttpResponseResolver } from 'msw/http'
 import { HttpResponse } from 'msw/http'
 
-import type { Endpoint } from '@/shared/api/endpoint'
+import type { AnyEndpoint } from '../endpoint'
 
 import { makeHandler } from './makeHandler'
 import type { MockScenario } from './mockConfig'
@@ -11,7 +11,7 @@ import { forbidden, serverError, timeoutForever, unauthorized } from './response
 export type ScenarioResolvers = Partial<Record<MockScenario, HttpResponseResolver>>
 
 export function withScenario(
-  endpoint: Endpoint<any, any, any, any>,
+  endpoint: AnyEndpoint,
   resolvers: { happy: HttpResponseResolver } & ScenarioResolvers,
 ): HttpHandler {
   return makeHandler(endpoint, async (ctx) => {

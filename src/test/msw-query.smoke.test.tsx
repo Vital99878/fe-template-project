@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { api } from '@/shared/api'
+import { endpoints } from '@/shared/api'
 import { useApiQuery } from '@/shared/api/reactQuery'
 
 function createTestQueryClient() {
@@ -15,7 +15,7 @@ function createTestQueryClient() {
 }
 
 function Me() {
-  const q = useApiQuery(api.auth.me)
+  const q = useApiQuery(endpoints.auth.me)
 
   if (q.status === 'pending') return <div>loading</div>
   if (q.status === 'error') return <div>error: {q.error.code}</div>
