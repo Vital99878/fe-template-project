@@ -3,6 +3,9 @@ import boundaries from 'eslint-plugin-boundaries'
 const app = 'src/**/*'
 const tests = ['src/**/*.{test,spec}.*', 'src/**/__tests__/**', 'src/test/**']
 const api = 'src/shared/api'
+const msw = `${api}/msw`
+// module.source совпадает со всем пакетом msw, включая общие обработчики из msw/http.
+const mswNode = { dependency: { source: 'msw/node' } }
 const httpFiles = `${api}/{httpClient,interceptors,normalizeError}.ts`
 const axios = { module: { source: ['axios', 'axios/**'] } }
 const file = (path) => ({ file: { path } })
@@ -24,15 +27,29 @@ const policies = [
   },
   {
     from: file('src/main.tsx'),
-    allow: { to: file(`${api}/msw/index.ts`) },
-  },
-  {
-    from: file(tests),
-    allow: { to: file(`${api}/msw/testing.ts`) },
+    allow: { to: file(`${msw}/index.ts`) },
   },
   {
     from: file(`${api}/**`),
     allow: { to: file(`${api}/**`) },
+  },
+  // Запрет должен перекрывать общее разрешение внутри shared/api.
+  {
+    from: file(app),
+    disallow: [{ to: file(`${msw}/{testing,server}.ts`) }, mswNode],
+    message: 'Сервер MSW доступен только в тестах через @/shared/api/msw/testing.',
+  },
+  {
+    from: file(tests),
+    allow: { to: file(`${msw}/testing.ts`) },
+  },
+  {
+    from: file(`${msw}/testing.ts`),
+    allow: { to: file(`${msw}/server.ts`) },
+  },
+  {
+    from: file(`${msw}/server.ts`),
+    allow: mswNode,
   },
   {
     from: file(`${api}/**`),

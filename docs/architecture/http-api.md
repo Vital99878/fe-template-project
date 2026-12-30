@@ -105,6 +105,33 @@ flowchart TD
 ради реестра, поэтому пропустит и реэкспорт внутренней функции `assertRegistered` из того же файла.
 Динамически вычисленные пути и произвольные сетевые библиотеки требуют отдельного рассмотрения на ревью.
 
+### Кто подключает браузерные моки и тестовый сервер?
+
+```mermaid
+flowchart TD
+    Main["main.tsx"] -->|динамический импорт| Web["msw/index.ts"]
+    Web -->|реэкспорт| Start["msw/start.ts"]
+    Start -->|динамический импорт| Vite["virtual:msw"]
+    Start --> Handlers["msw/handlers.ts"]
+    Tests["test/setup.ts и тесты"] --> Testing["msw/testing.ts"]
+    Testing -->|реэкспорт| Server["msw/server.ts"]
+    Server --> Handlers
+    Server --> Node["msw/node"]
+```
+
+**L3 · Входы MSW.** Стрелка идёт от потребителя к разрешённой зависимости. Без подписи она обозначает
+статический импорт. Пути `msw/*.ts` указаны относительно `src/shared/api`.
+
+При [запуске MSW](../msw.md) браузер и тестовый сервер используют одни [обработчики](../../src/shared/api/msw/handlers.ts).
+Если обработчик импортирует сервер, браузер получит зависимость от Node.js. Поэтому в [правилах ESLint](../../eslint/architecture.js)
+после общего разрешения внутри `shared/api` стоит запрет на `msw/testing.ts`, `msw/server.ts` и `msw/node`.
+Побеждает последнее совпадение.
+
+- Тесты подключают [тестовый вход](../../src/shared/api/msw/testing.ts), который реэкспортирует сервер.
+  Внешним тестам запрещён прямой импорт `server.ts`. Внутренние тесты `shared/api/__tests__` сохраняют доступ к файлам модуля.
+- Только [server.ts](../../src/shared/api/msw/server.ts) подключает `msw/node`. Правило проверяет полный путь
+  пакета через `dependency.source`, поэтому `msw/http` остаётся доступен обоим окружениям.
+
 ### Что проверяется помимо импортов
 
 - **Публичные значения.** В `pnpm run test:app` [два теста](../../src/shared/api/__tests__/contract.test.ts)
