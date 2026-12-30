@@ -10,10 +10,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('публичные точки входа скрывают транспорт, инициализацию и фабрику контрактов', () => {
-  for (const name of ['request', 'httpClient', 'attachInterceptors', 'initApi', 'defineEndpoint']) {
-    expect(api).not.toHaveProperty(name)
-  }
+it('@/shared/api экспортирует только два значения — endpoints и normalizeError', () => {
+  expect(Object.keys(api).sort()).toEqual(['endpoints', 'normalizeError'])
+})
+
+it('@/shared/api/reactQuery экспортирует только функцию создания ключа кеша и два хука', () => {
   expect(Object.keys(hooks).sort()).toEqual(['apiQueryKey', 'useApiMutation', 'useApiQuery'])
 })
 
