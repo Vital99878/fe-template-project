@@ -100,6 +100,8 @@ flowchart TD
 [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx). По кнопке **Повторить**
 обработчик дожидается `invalidateQueries({ queryKey: key, exact: true })`, затем вызывает `reset()`
 у границы маршрута. Страница снова монтируется, и хук повторяет запрос.
+Если обновление кеша отклонено, обработчик записывает причину в консоль и сохраняет
+экран ошибки. Это проверяет [тест повтора](../../src/app/providers/router/RouteErrorBoundary.test.tsx).
 
 ### Границы проверки
 
