@@ -3,17 +3,11 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 
 import type { AnyEndpoint, Endpoint, InferRes } from './endpoint'
 import { assertRegistered } from './endpoints'
-import type { RequestArgs, WithoutParams } from './request'
+import type { RequestArgs, RequestParameters } from './request'
 import { request } from './request'
 import type { AppError } from './types'
 
 type ReadEndpoint = Endpoint<void, unknown, unknown, unknown>
-
-type QueryArgs<T extends ReadEndpoint, TTail extends Array<unknown> = []> = [T] extends [
-  WithoutParams,
-]
-  ? [args?: RequestArgs<T>, ...TTail]
-  : [args: RequestArgs<T>, ...TTail]
 
 type QueryOptions<T extends ReadEndpoint> = Omit<
   UseQueryOptions<InferRes<T>, AppError, InferRes<T>, QueryKey>,
@@ -29,18 +23,18 @@ function queryKey(endpoint: ReadEndpoint, args?: { path?: unknown; query?: unkno
   return key
 }
 
-export function apiQueryKey<T extends ReadEndpoint>(endpoint: T, ...[args]: QueryArgs<T>) {
+export function apiQueryKey<T extends ReadEndpoint>(endpoint: T, ...[args]: RequestParameters<T>) {
   return queryKey(endpoint, args)
 }
 
 export function useApiQuery<T extends ReadEndpoint>(
   endpoint: T,
-  ...[args, options]: QueryArgs<T, [options?: QueryOptions<T>]>
+  ...[args, options]: RequestParameters<T, [options?: QueryOptions<T>]>
 ) {
   return useQuery<InferRes<T>, AppError>({
     ...options,
     queryKey: queryKey(endpoint, args),
-    queryFn: () => request(endpoint, args ?? ({} as RequestArgs<T>)),
+    queryFn: () => request(endpoint, args),
   })
 }
 

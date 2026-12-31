@@ -17,10 +17,11 @@ export const handlers = [
 
   withScenario(endpoints.auth.updateMe, {
     happy: async ({ request }) => {
-      const body = (await request.json()) as InferReq<typeof endpoints.auth.updateMe>
-
-      // ✅ stateful mock: меняем "профиль"
-      patchMe({ name: body.name })
+      const body: unknown = await request.json()
+      if (!body || typeof body !== 'object' || !('name' in body) || typeof body.name !== 'string') {
+        return jsonError(400, 'Ожидается строковое поле name')
+      }
+      patchMe({ name: body.name } satisfies InferReq<typeof endpoints.auth.updateMe>)
 
       // 204 No Content
       return new HttpResponse(null, { status: 204 })

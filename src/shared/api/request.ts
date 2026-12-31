@@ -14,6 +14,12 @@ export type RequestArgs<T extends AnyEndpoint> = Argument<'body', InferReq<T>> &
 
 export type WithoutParams = Endpoint<void, unknown, void, void>
 
+export type RequestParameters<T extends AnyEndpoint, TTail extends Array<unknown> = []> = [
+  T,
+] extends [WithoutParams]
+  ? [args?: RequestArgs<T>, ...TTail]
+  : [args: RequestArgs<T>, ...TTail]
+
 function compilePath(template: string, params: unknown) {
   return template.replace(/:([A-Za-z0-9_]+)/g, (_, key: string) => {
     const value: unknown =
@@ -28,7 +34,7 @@ function compilePath(template: string, params: unknown) {
 export function request<T extends WithoutParams>(endpoint: T): Promise<InferRes<T>>
 export function request<T extends AnyEndpoint>(
   endpoint: T,
-  args: RequestArgs<NoInfer<T>>,
+  args: RequestParameters<NoInfer<T>>[0],
 ): Promise<InferRes<T>>
 export async function request<T extends AnyEndpoint>(endpoint: T, args?: RequestArgs<T>) {
   assertRegistered(endpoint)

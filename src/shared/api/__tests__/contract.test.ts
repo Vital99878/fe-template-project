@@ -29,6 +29,8 @@ it('отклоняет копию контракта до отправки HTTP-
   const send = vi.spyOn(httpClient, 'request').mockRejectedValue(new Error('Неожиданный запрос'))
   const me = api.endpoints.auth.me
   expect(Object.isFrozen(me)).toBe(true)
+  expect(Reflect.ownKeys(me).sort()).toEqual(['method', 'path'])
+  expect(me).toEqual({ method: 'GET', path: '/me' })
   const copy = { ...me }
   expect(() => hooks.apiQueryKey(copy)).toThrow(TypeError)
   await expect(request(copy)).rejects.toThrow(TypeError)

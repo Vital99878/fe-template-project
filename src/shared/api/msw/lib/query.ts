@@ -14,10 +14,14 @@ export function getInt(url: URL, key: string, opts?: { min?: number; max?: numbe
   return i
 }
 
-export function getEnum<T extends ReadonlyArray<string>>(url: URL, key: string, allowed: T) {
+export function getEnum<T extends ReadonlyArray<string>>(
+  url: URL,
+  key: string,
+  allowed: T,
+): T[number] | undefined {
   const v = url.searchParams.get(key)
   if (!v) return undefined
-  return (allowed as ReadonlyArray<string>).includes(v) ? (v as T[number]) : undefined
+  return allowed.find((item) => item === v)
 }
 
 // todo docs to this lib

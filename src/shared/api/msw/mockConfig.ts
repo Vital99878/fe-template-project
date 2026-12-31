@@ -27,13 +27,32 @@ const defaultConfig: MockConfig = {
 
 let config: MockConfig = loadFromStorage() ?? defaultConfig
 
+function isScenario(value: unknown): value is MockScenario {
+  return typeof value === 'string' && Object.hasOwn(scenario, value)
+}
+
+function isMockConfig(value: unknown): value is MockConfig {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'defaultScenario' in value &&
+    isScenario(value.defaultScenario) &&
+    'endpoints' in value &&
+    typeof value.endpoints === 'object' &&
+    value.endpoints !== null &&
+    !Array.isArray(value.endpoints) &&
+    Object.values(value.endpoints).every(isScenario)
+  )
+}
+
 function loadFromStorage(): MockConfig | null {
   // в тестах/SSR localStorage может отсутствовать
   if (typeof window === 'undefined') return null
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
-    return JSON.parse(raw) as MockConfig
+    const saved: unknown = JSON.parse(raw)
+    return isMockConfig(saved) ? saved : null
   } catch {
     return null
   }

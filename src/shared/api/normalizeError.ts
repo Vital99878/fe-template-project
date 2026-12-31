@@ -1,4 +1,3 @@
-import type { AxiosError } from 'axios'
 import { isAxiosError } from 'axios'
 
 import type { AppError } from './types'
@@ -11,7 +10,7 @@ import type { AppError } from './types'
  * - Мы сохраняем его в `AppError.requestId`, чтобы показывать в UI/логах и быстрее искать проблему на сервере.
  *
  * Как работает:
- * - Принимает `headers` в "любом" виде (как приходит из axios: объект, Map-подобное, или что угодно).
+ * - Принимает неизвестное значение и читает свойства объекта по именам заголовков.
  * - Если headers не объект — возвращает `undefined`.
  * - Ищет значение по списку известных заголовков (в порядке приоритета):
  *   - `x-request-id`
@@ -25,10 +24,9 @@ import type { AppError } from './types'
  */
 function pickRequestId(headers: unknown): string | undefined {
   if (!headers || typeof headers !== 'object') return undefined
-  const h = headers as Record<string, unknown>
   const candidates = ['x-request-id', 'x-rquid', 'x-correlation-id']
   for (const key of candidates) {
-    const v = h[key]
+    const v: unknown = Reflect.get(headers, key)
     if (typeof v === 'string' && v.trim()) return v
   }
   return undefined
@@ -36,13 +34,12 @@ function pickRequestId(headers: unknown): string | undefined {
 
 export function normalizeError(error: unknown): AppError {
   // Axios error
-  if (isAxiosError(error)) {
-    const e = error as AxiosError
-    const status = e.response?.status
-    const requestId = pickRequestId(e.response?.headers)
+  if (isAxiosError<unknown, unknown>(error)) {
+    const status = error.response?.status
+    const requestId = pickRequestId(error.response?.headers)
 
     // Abort / cancel
-    if (e.code === 'ERR_CANCELED') {
+    if (error.code === 'ERR_CANCELED') {
       return {
         code: 'CANCELED',
         message: 'Запрос отменён',
@@ -53,7 +50,7 @@ export function normalizeError(error: unknown): AppError {
     }
 
     // Timeout (axios uses ECONNABORTED historically; also possible "ETIMEDOUT")
-    if (e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       return {
         code: 'TIMEOUT',
         message: 'Превышено время ожидания ответа',
@@ -64,7 +61,7 @@ export function normalizeError(error: unknown): AppError {
     }
 
     // Network (no response)
-    if (!e.response) {
+    if (!error.response) {
       return {
         code: 'NETWORK',
         message: 'Нет соединения или сервер недоступен',
@@ -74,9 +71,10 @@ export function normalizeError(error: unknown): AppError {
     }
 
     // HTTP error with response
+    const { data } = error.response
     const serverMessage =
-      typeof (e.response.data as any)?.message === 'string'
-        ? (e.response.data as any).message
+      data && typeof data === 'object' && 'message' in data && typeof data.message === 'string'
+        ? data.message
         : undefined
 
     return {
@@ -84,7 +82,7 @@ export function normalizeError(error: unknown): AppError {
       message: serverMessage ?? `Ошибка сервера (${status})`,
       status,
       requestId,
-      details: e.response.data,
+      details: data,
       cause: error,
     }
   }
