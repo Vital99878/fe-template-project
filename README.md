@@ -42,7 +42,7 @@ pnpm exec playwright install chromium --only-shell
 | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                     |
 | `pnpm run check`                                    | Проверяет lock-файлы, Prettier, ESLint и запускает тесты границ                        |
-| `pnpm run test:boundaries`                          | Проверяет пути FSD, направления зависимостей, импорты API и вызовы на примерах         |
+| `pnpm run test:boundaries`                          | Проверяет пути FSD, публичные входы, API и циклы исполнения в `src`                    |
 | `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                         |
 | `pnpm test`                                         | Запускает оба проекта Vitest                                                           |
 | `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                         |
@@ -139,6 +139,9 @@ location.reload()
 Из другого модуля используйте [публичный вход](docs/lint/architecture.md#l3-как-выбрать-точку-входа),
 например `@/shared/ui/button` или `@/shared/lib/errors`. Внутри модуля обращайтесь
 к нужному файлу напрямую, например `./buttonClasses`.
+Если `pnpm run check` показывает [цикл исполнения](docs/lint/architecture.md#l3-откуда-возникает-цикл),
+пройдите по цепочке импортов и реэкспортов. Отдельно запустить проверку можно через
+`node --test scripts/runtime-cycles.test.mjs`.
 
 - [Корневой компонент](src/app/App.tsx) подключает тему, TanStack Query, обработку ошибок и маршрутизатор.
 - [Файловые маршруты](src/routes) описывают страницы. Vite обновляет `src/routeTree.gen.ts` автоматически.

@@ -8,6 +8,8 @@ flowchart TD
     CI["Quality · GitHub Actions"] --> Check["pnpm run check"]
     Check --> Lint["ESLint и Prettier"]
     Check --> Tests["test:boundaries"]
+    Tests --> Policy["Примеры FSD и API"]
+    Tests --> Graph["Граф импортов src<br/>и тестовые циклы"]
     CI --> Build["Тесты и сборки приложения и Storybook"]
     CI -->|Только PR| Range["Commitlint · диапазон PR"]
 ```
@@ -20,6 +22,9 @@ flowchart TD
   [commit-msg](../../.husky/commit-msg) проверяет сообщение локального коммита.
 - `pnpm run check` проверяет lock-файлы, форматирование, ESLint по проекту и архитектурные тесты.
   Ошибка прерывает выполнение. Предупреждение само по себе не останавливает `eslint .`.
+  [Команда test:boundaries](../../package.json) выполняет группы последовательно.
+  Так [проверка циклов](architecture.md#l3-откуда-возникает-цикл) читает дерево после
+  удаления временных файлов [тестов FSD](../../scripts/fsd-boundaries.test.mjs).
 - CI повторяет проверку на PR в постоянные ветки, при push в них и при ручном запуске.
   Сборка приложения включает `tsc`. Обязательность результата для слияния определяет
   [защита веток](../github-rulesets.md).
