@@ -13,7 +13,7 @@ export function parseEnum<T extends ReadonlyArray<string>>(
   allowed: T,
   fallback: T[number],
 ): T[number] {
-  return (allowed as ReadonlyArray<string>).includes(value ?? '') ? (value as T[number]) : fallback
+  return allowed.find((item) => item === value) ?? fallback
 }
 
 export function parseNumberEnum<T extends ReadonlyArray<number>>(
@@ -22,5 +22,5 @@ export function parseNumberEnum<T extends ReadonlyArray<number>>(
   fallback: T[number],
 ): T[number] {
   const n = Number(value)
-  return (allowed as ReadonlyArray<number>).includes(n) ? n : fallback
+  return allowed.includes(n) ? n : fallback
 }

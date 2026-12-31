@@ -17,6 +17,11 @@ Typed URL state for pages (query params) based on `react-router-dom` `useSearchP
 - ✅ Use `normalize()` to reset derived params (e.g. `page=1` when filters change).
 - Prefer `{ replace: true }` to avoid spamming browser history for filters/search.
 
+[useUrlState](../../src/shared/lib/url-state/urlState.ts) merges the patch with the parsed state
+before calling `normalize(next, patch, prev)`. It serializes the result and returns a readonly
+tuple with `as const`. [Tests](../../src/shared/lib/url-state/urlState.test.tsx) cover enum fallbacks,
+normalization and both history modes.
+
 ---
 
 ## Example: users list

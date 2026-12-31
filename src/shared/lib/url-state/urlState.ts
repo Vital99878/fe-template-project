@@ -29,7 +29,7 @@ export function useUrlState<TState>(
 
   const setState = useCallback(
     (patch: Partial<TState>) => {
-      const merged = { ...(state as any), ...(patch as any) } as TState
+      const merged = { ...state, ...patch }
       const next = options.normalize ? options.normalize(merged, patch, state) : merged
       const nextParams = codec.serialize(next)
       setParams(nextParams, { replace: options.replace ?? true })
