@@ -42,7 +42,10 @@ function check(filePath, code, rule, hint) {
       rule ? [[rule, 2, 1]] : [],
       result.messages.map(({ ruleId, message }) => `${ruleId}: ${message}`).join('\n'),
     )
-    if (hint) assert.match(result.messages[0].message, hint)
+    if (typeof hint === 'string') {
+      const { message } = result.messages[0]
+      assert.ok(message.includes(source) && message.includes(hint), message)
+    } else if (hint) assert.match(result.messages[0].message, hint)
   })
 }
 
@@ -137,7 +140,7 @@ const files = []
 const directories = []
 after(() => {
   for (const path of files) unlinkSync(path)
-  for (const dir of directories) rmdirSync(dir)
+  for (const dir of directories.reverse()) rmdirSync(dir)
 })
 function fixture(path, code = 'export {}\n') {
   const dir = posix.dirname(path)
@@ -146,6 +149,8 @@ function fixture(path, code = 'export {}\n') {
   files.push(path)
 }
 fixture(`src/entities/${id}/index.ts`)
+fixture(`src/entities/${id}/item.ts`)
+fixture(`src/entities/${id}/model/index.ts`)
 fixture(`src/entities/${id}/style.css`, '.label {}\n')
 fixture(`src/components/${id}.ts`)
 check(`src/entities/${id}/Item.tsx`, "import './style.css'")
@@ -166,7 +171,7 @@ for (const [name, code] of [
   })
 }
 
-// Порядок столбцов совпадает с массивом targets. Диагональ — тот же слайс.
+// Внешняя цель — публичный вход. На диагонали берём соседний файл, без возврата в индекс.
 const targets = [
   'app/App',
   'pages/profile-me',
@@ -177,10 +182,26 @@ const targets = [
 ]
 const matrix = [
   ['src/app/providers/QueryProvider.tsx', [true, true, true, true, true, true]],
-  [page, [false, true, true, true, true, true]],
-  [header, [false, false, true, true, true, true]],
-  [feature, [false, false, false, true, true, true]],
-  [`src/entities/${id}/model/value.ts`, [false, false, false, false, true, true]],
+  [
+    'src/pages/profile-me/ui/Form.tsx',
+    [false, true, true, true, true, true],
+    'pages/profile-me/ui/ProfileMePage',
+  ],
+  [
+    'src/widgets/header/ui/Menu.tsx',
+    [false, false, true, true, true, true],
+    'widgets/header/Header',
+  ],
+  [
+    'src/features/theme-switch/ui/Mode.tsx',
+    [false, false, false, true, true, true],
+    'features/theme-switch/ThemeSwitch',
+  ],
+  [
+    `src/entities/${id}/model/value.ts`,
+    [false, false, false, false, true, true],
+    `entities/${id}/item`,
+  ],
   ['src/shared/lib/cx.ts', [false, false, false, false, false, true]],
 ]
 
@@ -189,13 +210,13 @@ function paths(from, target) {
   return [`@/${target}`, relative.startsWith('.') ? relative : `./${relative}`]
 }
 
-for (const [from, allowed] of matrix) {
+matrix.forEach(([from, allowed, local], row) => {
   targets.forEach((target, column) => {
-    for (const source of paths(from, target)) {
+    for (const source of paths(from, column === row && local ? local : target)) {
       check(from, `import '${source}'`, allowed[column] ? undefined : dependency)
     }
   })
-}
+})
 for (const target of targets.slice(1, 5)) {
   const from = `src/${target.split('/')[0]}/neighbor/ui/view.tsx`
   for (const source of paths(from, target)) check(from, `import '${source}'`, dependency)
@@ -233,8 +254,7 @@ for (const [from, code, rule] of [
     'src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx',
     "import type { AppError } from '@/shared/api'",
   ],
-  [page, "import { Button } from '@/shared/ui/button/Button'", restricted],
-  [page, "import { ThemeSwitch } from '@/features/theme-switch/ThemeSwitch'", restricted],
+  [page, "import { ThemeSwitch } from '@/features/theme-switch/ThemeSwitch'", dependency],
   [page, "import { useState } from 'react'"],
   ['src/app.test.tsx', "import { App } from '@/app/App'"],
   ['src/app.test.tsx', "import '@/test/setup'"],
@@ -274,5 +294,98 @@ for (const [from, code, rule] of [
   [page, "import { endpoints } from '@/shared/api'"],
   [page, "import { apiQueryKey, useApiMutation, useApiQuery } from '@/shared/api/reactQuery'"],
   [page, "import { useQueryClient } from '@tanstack/react-query'"],
+])
+  check(from, code, rule)
+
+// Одинаковая граница для всех способов записать статически известную зависимость.
+for (const [consumer, owner, internal, value, type] of [
+  [page, 'shared/ui/button', 'Button', 'Button', 'Button'],
+  [page, 'shared/lib/theme', 'theme', 'useTheme', 'ThemeMode'],
+  ['src/routes/__root.tsx', 'widgets/header', 'Header', 'Header', 'Header'],
+  [
+    'src/routes/profile/me.tsx',
+    'pages/profile-me',
+    'ui/ProfileMePage',
+    'ProfileMePage',
+    'ProfileMePage',
+  ],
+  [header, 'features/theme-switch', 'ThemeSwitch', 'ThemeSwitch', 'ThemeSwitch'],
+  [page, 'shared/ui/blocks', 'error-screen/ErrorScreen', 'ErrorScreen', 'ErrorScreen'],
+]) {
+  for (const [target, rule] of [[owner], [`${owner}/${internal}`, dependency]]) {
+    for (const source of paths(consumer, target)) {
+      for (const code of [
+        `import { ${value} } from '${source}'`,
+        `export { ${value} } from '${source}'`,
+        `import type { ${type} } from '${source}'`,
+        `void import('${source}')`,
+      ])
+        check(consumer, code, rule, rule && `@/${owner}`)
+    }
+  }
+}
+
+for (const [file, owner, impl] of [
+  [page, 'pages/profile-me', './ui/ProfileMePage'],
+  [header, 'widgets/header', './Header'],
+  [feature, 'features/theme-switch', './ThemeSwitch'],
+  [`src/entities/${id}/item.ts`, `entities/${id}`, './item'],
+  [button, 'shared/ui/button', './Button'],
+  ['src/shared/lib/theme/theme.ts', 'shared/lib/theme', './theme'],
+  [
+    'src/shared/ui/blocks/error-screen/ErrorScreen.tsx',
+    'shared/ui/blocks',
+    './error-screen/ErrorScreen',
+  ],
+]) {
+  check(`src/${owner}/index.ts`, `export * from '${impl}'`)
+  for (const source of paths(file, owner)) {
+    check(file, `import '${source}'`, dependency, /собственн/)
+    check(file, `void import('${source}/index')`, dependency, /собственн/)
+  }
+}
+
+for (const [from, code, rule] of [
+  [header, "import { Header } from './index'", dependency],
+  [button, "import { buttonClasses } from './index.ts'", dependency],
+  [button, "import { Button } from '@/shared/ui'", dependency],
+  [page, "import { Button } from '@/shared/ui'"],
+  [page, "import { Button } from '../../../shared/ui/button/Button.tsx'", dependency],
+  [page, "export * from '@/shared/lib/theme/theme'", dependency],
+  [page, "export type { ThemeMode } from '../../../shared/lib/theme/theme'", dependency],
+  [page, "import '@/shared/ui/controlStyles'", dependency],
+  ['src/shared/ui/input/inputClasses.ts', "import '../controlStyles'"],
+  ['src/shared/ui/textarea/textareaClasses.ts', "import '../controlStyles'"],
+  [button, "import '../spinner/Spinner'", dependency],
+  [button, "import '@/shared/lib/cx'"],
+  ['src/main.tsx', "import '@/shared/lib/reportWebVitals'"],
+  ['src/stories/Actions.stories.tsx', "import '@/shared/ui/button/Button'", dependency],
+  ['src/test/setup.ts', "import '@/shared/lib/errors/toAppError'", dependency],
+  [
+    'src/shared/ui/inline-error/InlineError.tsx',
+    "import { toAppError } from '@/shared/lib/errors'",
+  ],
+  [
+    'src/shared/ui/blocks/error-screen/ErrorScreen.tsx',
+    "import '../../../lib/errors/toAppError'",
+    dependency,
+  ],
+  ['src/shared/ui/index.ts', "export { Button } from './button'"],
+  ['src/shared/ui/button/index.ts', "export { buttonClasses } from './buttonClasses'"],
+  ['src/shared/ui/button/Button.tsx', "import { Spinner } from '../spinner'"],
+  ['src/shared/lib/theme/theme.ts', "import '../url-state/primitives'", dependency],
+  ['src/shared/lib/theme/theme.ts', "import '../url-state'"],
+  ['src/shared/lib/errors/toAppError.ts', "import './index'", dependency],
+  ['src/shared/api/request.ts', "import './index'", dependency],
+  ['src/shared/api/msw/handlers.ts', "import './index'", dependency],
+  ['src/shared/api/__tests__/contract.test.ts', "import '../index'"],
+  [page, `import '@/entities/${id}/item'`, dependency],
+  [page, `import '@/entities/${id}/model'`, dependency],
+  [`src/entities/${id}/item.ts`, "import './model'"],
+  [`src/entities/${id}/model/index.ts`, "import '../index'", dependency],
+  [`src/entities/${id}/load.js`, "import '@/shared/ui/button/Button'", dependency],
+  [`src/entities/${id}/View.jsx`, "void import('@/shared/lib/theme/theme')", dependency],
+  [page, "import '../../../shared/ui/button'"],
+  [page, "import '../../../../src/shared/ui/button'", restricted],
 ])
   check(from, code, rule)

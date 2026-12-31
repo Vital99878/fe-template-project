@@ -4,7 +4,10 @@ import { expect, it } from 'vitest'
 import { Skeleton } from '../skeleton'
 import { Spinner } from '../spinner'
 
-import { Card, CardContent, CardFooter, CardHeader } from './index'
+import { Card } from './Card'
+import { CardContent } from './CardContent'
+import { CardFooter } from './CardFooter'
+import { CardHeader } from './CardHeader'
 
 it('сохраняет классы секций, размеры скелетона от родителя и размер индикатора', () => {
   render(

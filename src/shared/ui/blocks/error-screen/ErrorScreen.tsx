@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
-import { toAppError } from '@/shared/lib/errors/toAppError'
+import { toAppError } from '@/shared/lib/errors'
 import { buttonClasses } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 

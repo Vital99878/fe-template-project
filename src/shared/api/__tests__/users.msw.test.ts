@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { toAppError } from '@/shared/lib/errors/toAppError'
+import { toAppError } from '@/shared/lib/errors'
 
 import { endpoints } from '../endpoints'
 import { request } from '../request'

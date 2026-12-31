@@ -10,7 +10,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 import { AppLink } from '@/shared/ui/link'
 
-import { Button, LinkAsButton } from './index'
+import { Button } from './Button'
+import { LinkAsButton } from './LinkAsButton'
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -15,6 +15,13 @@ const elements = [
     capture: ['slice'],
     partialMatch: false,
   })),
+  {
+    type: 'shared',
+    pattern: 'src/shared/(ui|lib)/*',
+    capture: ['segment', 'module'],
+    partialMatch: false,
+    exclusive: true,
+  },
   { type: 'shared', pattern: 'src/shared', partialMatch: false },
 ]
 const assembly = ['src/main.tsx', 'src/routeTree.gen.ts', 'src/logo.svg']
@@ -34,6 +41,11 @@ const layer = (type) => ({ element: { type } })
 const mswPackage = { to: { module: { source: 'msw' } } }
 const virtualMsw = { dependency: { source: 'virtual:msw' } }
 const appTargets = [{ to: layer(layers) }, { to: file(assembly) }]
+const sliceRoot = `src/{${slicedLayers.join(',')}}`
+const slicePath = `${sliceRoot}/*`
+const sharedPath = 'src/shared/{ui,lib}/*'
+const modulePath = [slicePath, sharedPath]
+const internal = { relationship: { to: 'internal' } }
 
 // Последнее совпадение побеждает. Проверяем путь после разрешения алиасов TypeScript.
 const policies = [
@@ -50,6 +62,40 @@ const policies = [
   { from: layer('shared'), allow: { to: layer('shared') } },
   { from: file(tests), allow: { to: file(testRoot) } },
   { from: file(stories), allow: { to: file(storyRoot) } },
+
+  // Между модулями матрица открывает только корневой index.ts.
+  {
+    disallow: { to: { element: { path: slicePath, fileInternalPath: '!index.ts' } } },
+    message:
+      'Внутренний файл {{ dependency.source }}. Если направление разрешено, используйте @/{{ to.element.types.[0] }}/{{ to.element.captured.slice }}.',
+  },
+  {
+    disallow: { to: { element: { path: sharedPath, fileInternalPath: '!index.ts' } } },
+    message:
+      'Внутренний файл {{ dependency.source }}. Используйте @/shared/{{ to.element.captured.segment }}/{{ to.element.captured.module }}.',
+  },
+  {
+    from: { element: { path: modulePath } },
+    allow: { dependency: internal },
+    disallow: { dependency: internal, to: { element: { fileInternalPath: 'index.ts' } } },
+    message:
+      'Возврат к собственному индексу через {{ dependency.source }}. Импортируйте нужный файл напрямую по относительному пути.',
+  },
+  {
+    from: file('src/shared/ui/**'),
+    disallow: { to: file('src/shared/ui/index.ts') },
+    message:
+      'Не возвращайтесь в общий индекс через {{ dependency.source }}. Используйте вход конкретного UI-модуля.',
+  },
+  {
+    from: except([
+      'src/shared/ui/input/inputClasses.ts',
+      'src/shared/ui/textarea/textareaClasses.ts',
+    ]),
+    disallow: { to: file('src/shared/ui/controlStyles.ts') },
+    message:
+      'Внутренний файл {{ dependency.source }}. Используйте @/shared/ui/input или @/shared/ui/textarea.',
+  },
 
   // Точные ограничения HTTP и MSW имеют приоритет над матрицей слоёв.
   {
@@ -78,6 +124,12 @@ const policies = [
   { from: file('src/main.tsx'), allow: { to: file(`${msw}/index.ts`) } },
   { from: file(`${msw}/**`), allow: { to: file(`${msw}/**`) } },
   { from: file(`${msw}/start.ts`), allow: virtualMsw },
+  {
+    from: file(`${api}/**`),
+    disallow: { to: file([`${api}/index.ts`, `${msw}/index.ts`]) },
+    message:
+      'Возврат к собственному индексу через {{ dependency.source }}. Используйте внутреннюю зависимость напрямую.',
+  },
   {
     from: file(allSources),
     disallow: mswPackage,
@@ -147,11 +199,13 @@ const policies = [
   },
 ]
 
+const sourcePath = {
+  group: ['**/src/**'],
+  message: 'Не используйте пути с /src/ в импортах, используйте алиасы',
+}
+// Вне области boundaries оставляем прежние текстовые ограничения.
 const patterns = [
-  {
-    group: ['**/src/**'],
-    message: 'Не используйте пути с /src/ в импортах, используйте алиасы',
-  },
+  sourcePath,
   {
     group: ['@/features/*/*'],
     message:
@@ -164,7 +218,6 @@ const patterns = [
 ]
 const source = '*.{ts,tsx,js,jsx}'
 const sourceFiles = [`src/**/${source}`]
-const sliceRoot = `src/{${slicedLayers.join(',')}}`
 // Одно или несколько слов из строчных букв и цифр с одиночным дефисом между ними.
 const kebabCase = '+([a-z0-9])*(-+([a-z0-9]))'
 
@@ -208,6 +261,11 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns }] },
   },
   {
+    name: 'architecture/query-wrapper',
+    files: [`${api}/reactQuery.ts`],
+    rules: { 'no-restricted-imports': ['error', { patterns: [sourcePath] }] },
+  },
+  {
     name: 'architecture/query-hooks',
     files: sourceFiles,
     ignores: [`${api}/reactQuery.ts`],
@@ -215,7 +273,7 @@ export default [
       'no-restricted-imports': [
         'error',
         {
-          patterns,
+          patterns: [sourcePath],
           paths: [
             {
               name: '@tanstack/react-query',

@@ -2,7 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cx } from '@/shared/lib/cx'
-import { toAppError } from '@/shared/lib/errors/toAppError'
+import { toAppError } from '@/shared/lib/errors'
 import { buttonClasses } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 

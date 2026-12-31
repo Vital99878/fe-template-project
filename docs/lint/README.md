@@ -13,7 +13,8 @@ import { Button } from '@/shared/ui/button'
 
 При замене на `import { Button } from '@/shared/ui/button/Button'` TypeScript по-прежнему
 видит экспорт. Зато страница начинает зависеть от имени внутреннего файла.
-Правило и границы его действия указаны в [каталоге архитектурных проверок](architecture.md#как-читать-ошибку-eslint).
+`boundaries/dependencies` показывает тот же дефект при относительном или динамическом импорте.
+См. [пример с Button](architecture.md#пример-с-button) и [каталог проверок](architecture.md#как-читать-ошибку-eslint).
 
 ## Где найти настройку
 
