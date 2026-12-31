@@ -134,6 +134,7 @@ location.reload()
 
 - [Корневой компонент](src/app/App.tsx) подключает тему, TanStack Query, обработку ошибок и маршрутизатор.
 - [Файловые маршруты](src/routes) описывают страницы. Vite обновляет `src/routeTree.gen.ts` автоматически.
+- [Корневой маршрут](src/routes/__root.tsx) подключает [шапку](src/widgets/header/index.ts) через `@/widgets/header`. Виджет использует [переключатель темы](src/features/theme-switch/index.ts) через `@/features/theme-switch`.
 - [Профиль](src/pages/profile-me/ui/ProfileMePage.tsx) показывает загрузку данных и обработку ошибок.
 - [Базовые компоненты](src/shared/ui/readme.md) и [составные блоки](src/shared/ui/blocks/readme.md) используют общие стили Tailwind CSS.
 - [Тест навигации](src/app.test.tsx) проверяет главную страницу, меню, тему и переход в профиль.

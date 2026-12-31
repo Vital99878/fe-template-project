@@ -4,7 +4,7 @@ import { Home, Menu, X } from 'lucide-react'
 
 import { cx } from '@/shared/lib/cx'
 
-import { ThemeSwitch } from '@/features'
+import { ThemeSwitch } from '@/features/theme-switch'
 
 const toolbar = 'bg-header text-on-dark p-4 shadow-raised'
 const menuButton = 'rounded-lg p-2 transition-colors outline-on-dark'
@@ -16,7 +16,7 @@ const panel = cx(
 const menuItem =
   'flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-nav-accent outline-on-dark'
 
-export default function Header() {
+export function Header() {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const opener = useRef<HTMLButtonElement>(null)

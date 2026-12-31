@@ -6,21 +6,22 @@
 ---
 config:
   flowchart:
-    rankSpacing: 30
+    rankSpacing: 60
     padding: 8
 ---
 flowchart LR
-    Root["Корневой маршрут"] --> H["Header · навигация"]
+    Root["Корневой маршрут"] --> H["widgets/header · навигация"]
+    H --> Switch["features/theme-switch"]
     Root --> R["RouteErrorBoundary"]
     R --> E["ErrorScreen"]
+    E --> C["Card и секции"]
+    E --> V["buttonClasses"]
     P["ProfileMePage"] --> G["PageQueryGuard"]
     P --> F["Field + Input и Textarea"]
     P --> B["Button"]
-    P --> C["Card и секции"]
+    P --> C
     P --> S["Skeleton"]
-    E --> C
     I["InlineError"] --> C
-    E --> V["buttonClasses"]
     I --> V
     B --> V
     B --> Spin["Spinner"]
@@ -68,11 +69,11 @@ flowchart TD
 - **Назначение** — раскрываемая навигация без модальности и ловушки фокуса.
 - **Статус** — Действует.
 - **Уровень** — L3, родитель — [композиция UI](#композиция-ui--l2).
-- **Реализация** — [Header](../../src/components/Header.tsx) в [корневом маршруте](../../src/routes/__root.tsx).
+- **Реализация** — [Header](../../src/widgets/header/Header.tsx) в [корневом маршруте](../../src/routes/__root.tsx).
 
 ## Решение и ответственность
 
-- [Header](../../src/components/Header.tsx) хранит состояние раскрытия. Ссылка Home выбирает маршрут, общая шапка остаётся на странице. После выбора Home фокус возвращается на кнопку открытия, в том числе при повторном выборе текущего маршрута.
+- [Header](../../src/widgets/header/Header.tsx) хранит состояние раскрытия. Ссылка Home выбирает маршрут, общая шапка остаётся на странице. После выбора Home фокус возвращается на кнопку открытия, в том числе при повторном выборе текущего маршрута.
 - [ProfileMePage](../../src/pages/profile-me/ui/ProfileMePage.tsx) компонует примитивы и передаёт состояние запроса в [PageQueryGuard](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx). При ошибке граница маршрута показывает [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx).
 - [Button](../../src/shared/ui/button/Button.tsx) и [LinkAsButton](../../src/shared/ui/button/LinkAsButton.tsx) разделяют [варианты оформления](../../src/shared/ui/button/buttonClasses.ts). Действие выполняет кнопка, переход выполняет ссылка.
 

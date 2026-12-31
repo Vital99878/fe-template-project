@@ -45,7 +45,7 @@ flowchart TD
 `useApiQuery`. Один контракт задаёт ключ кеша, метод и путь для Axios и
 [правило перехвата MSW](../../src/shared/api/msw/makeHandler.ts). Ответ возвращается через
 Axios и `request` в кеш `QueryClient`. Режим темы хранит [ThemeProvider](../../src/app/providers/theme/ThemeProvider.tsx),
-состояние меню — [Header](../../src/components/Header.tsx). [Композиция UI и навигация](ui-components.md)
+состояние меню — [Header](../../src/widgets/header/Header.tsx). [Композиция UI и навигация](ui-components.md)
 показывают зависимости страницы и поведение фокуса при раскрытии меню. [Темизация L2](theming.md) показывает
 выбор режима и применение палитры до и после запуска React. [Стилизация L2](styling.md)
 объясняет, как кнопка получает цвета. [Foundations L2 и L3](foundations.md) показывают общие шкалы

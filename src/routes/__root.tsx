@@ -4,7 +4,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
 import { NotFoundScreen, RouteErrorBoundary } from '@/app/providers/router'
 
-import Header from '../components/Header'
+import { Header } from '@/widgets/header'
 
 export const Route = createRootRoute({
   component: () => (

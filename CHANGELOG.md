@@ -5,6 +5,12 @@
 
 ## Unreleased
 
+### Перенос шапки
+
+**Несовместимые импорты.** Подключайте `{ Header }` из `@/widgets/header` вместо
+импорта по умолчанию из `src/components/Header.tsx`. Общий индекс `@/features` удалён.
+Импортируйте `{ ThemeSwitch }` из `@/features/theme-switch`.
+
 ### Границы HTTP-запросов
 
 ESLint и тесты проверяют [точки входа shared/api](docs/architecture/http-api.md).

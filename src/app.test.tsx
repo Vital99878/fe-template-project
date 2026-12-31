@@ -43,4 +43,6 @@ test('главная страница, меню, переключение тем
   fireEvent.click(screen.getByRole('link', { name: 'Profile' }))
   expect(await screen.findByText('Виталий')).toBeInTheDocument()
   expect(window.location.pathname).toBe('/profile/me')
+  expect(screen.getByRole('button', { name: 'Dark', pressed: true })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Open menu' })).toBe(opener)
 })
