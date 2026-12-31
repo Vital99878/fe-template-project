@@ -11,6 +11,7 @@ import pluginRouter from '@tanstack/eslint-plugin-router'
 import pluginQuery from '@tanstack/eslint-plugin-query'
 
 import architecture from './eslint/architecture.js'
+import typeSafety from './eslint/type-safety.js'
 
 export default [
   {
@@ -84,4 +85,5 @@ export default [
 
   ...storybook.configs['flat/recommended'],
   ...architecture,
+  ...typeSafety,
 ]

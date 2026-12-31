@@ -18,6 +18,7 @@ function defineEndpoint<TReq, TRes, TQuery = void, TPath = void>(
   method: HttpMethod,
   path: string,
 ): Endpoint<TReq, TRes, TQuery, TPath> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Типы запроса и ответа нужны компилятору. В объекте есть только method и path, поэтому ключ contract отсутствует.
   return Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>
 }
 
@@ -34,7 +35,7 @@ export const endpoints = Object.freeze({
 
 // Копия через spread сохраняет статический тип, но не принадлежит реестру.
 const registered = new Set<AnyEndpoint>(
-  Object.values(endpoints).flatMap((group) => Object.values(group)),
+  Object.values(endpoints).flatMap((group) => Object.values<AnyEndpoint>(group)),
 )
 
 export function assertRegistered(endpoint: AnyEndpoint) {

@@ -6,6 +6,8 @@
 для файла, проверить направление импорта и найти правило по сообщению ESLint.
 [Выбор публичного входа](../lint/architecture.md#l3-как-выбрать-точку-входа)
 объясняет границы слайсов, модулей shared и исключения для сборки.
+[Проверка DTO и исключений](../lint/type-safety.md) показывает, где достаточно компилятора
+и когда нужно проверить поля во время выполнения.
 
 Карта показывает, как приложение запускается в браузере и получает данные для `/profile/me`.
 [HTTP-запросы и границы shared/api](http-api.md) показывают путь чтения и изменения данных.
@@ -147,8 +149,9 @@ CI проверяет версию Node.js (26.x) и сверяет версию
 проверяет диапазон от базового коммита до вершины ветки PR.
 
 Во всех запусках выполняются тест форматтера, `pnpm run check` (lock-файлы, Prettier, ESLint и тесты границ
-[API](../../scripts/api-boundaries.test.mjs), [FSD](../../scripts/fsd-boundaries.test.mjs) и
-[циклов исполнения](../lint/architecture.md#l3-откуда-возникает-цикл)),
+[API](../../scripts/api-boundaries.test.mjs), [FSD](../../scripts/fsd-boundaries.test.mjs),
+[циклов исполнения](../lint/architecture.md#l3-откуда-возникает-цикл),
+[типов и исключений](../lint/type-safety.md#как-воспроизвести)),
 `pnpm run test:app` и `pnpm run build` (Vite и `tsc` с [noEmit](../../tsconfig.json)).
 После установки Chromium CI выполняет `pnpm run test:storybook` и `pnpm run build-storybook`.
 [Команды для локальной проверки](../../README.md#проверки-и-сборка).

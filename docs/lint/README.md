@@ -1,6 +1,6 @@
 # Каталог правил ESLint
 
-[Структура и импорты](architecture.md) · [Запуск проверок](checks.md) ·
+[Структура и импорты](architecture.md) · [Типобезопасность](type-safety.md) · [Запуск проверок](checks.md) ·
 [Принципы](principles.md) · [Исключения](exceptions.md) · [Шаблон карточки](rule-template.md)
 
 ## Как проверить импорт Button
