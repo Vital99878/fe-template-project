@@ -134,6 +134,8 @@ flowchart TD
 
 ## Проверки в CI
 
+[Каталог правил ESLint](../lint/README.md) · [Локальные проверки и CI](../lint/checks.md)
+
 [CI](../../.github/workflows/ci.yml) запускается для PR в `master` и `development`,
 при push в эти ветки и вручную через `workflow_dispatch`.
 CI проверяет версию Node.js (26.x) и сверяет версию pnpm с [packageManager](../../package.json)

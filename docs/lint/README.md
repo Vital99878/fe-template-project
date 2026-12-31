@@ -1,0 +1,38 @@
+# Каталог правил ESLint
+
+[Структура и импорты](architecture.md) · [Запуск проверок](checks.md) ·
+[Принципы](principles.md) · [Исключения](exceptions.md) · [Шаблон карточки](rule-template.md)
+
+## Как проверить импорт Button
+
+В [профиле](../../src/pages/profile-me/ui/ProfileMePage.tsx) используйте публичный вход.
+
+```tsx
+import { Button } from '@/shared/ui/button'
+```
+
+При замене на `import { Button } from '@/shared/ui/button/Button'` TypeScript по-прежнему
+видит экспорт. Зато страница начинает зависеть от имени внутреннего файла.
+Правило и границы его действия указаны в [каталоге архитектурных проверок](architecture.md#как-читать-ошибку-eslint).
+
+## Где найти настройку
+
+1. Выберите **файл потребителя**. [Flat Config](../../eslint.config.js) объединяет подходящие
+   блоки по порядку. Пресеты TanStack, React Hooks и Storybook задают наборы правил.
+   Проект добавляет сортировку и [архитектурные ограничения](../../eslint/architecture.js).
+2. Сравните итоговые настройки страницы и обёртки. У страницы `no-restricted-imports`
+   ограничивает именованные импорты `useQuery` и `useMutation`. У `reactQuery.ts` остаются
+   ограничения путей. `simple-import-sort/imports` отвечает за порядок строк.
+3. Проверьте ID и уровень сообщения. `0` выключает правило, `1` предупреждает, `2` даёт ошибку.
+   Отдельно различайте отсутствие настройки и исключение всего файла.
+
+```bash
+pnpm exec eslint --print-config src/pages/profile-me/ui/ProfileMePage.tsx
+pnpm exec eslint --print-config src/shared/api/reactQuery.ts
+pnpm run test:boundaries
+pnpm run check
+```
+
+В PowerShell 7 для разбора JSON с ключами разного регистра используйте `ConvertFrom-Json -AsHashtable`.
+Проверять только сортировку через `--fix` недостаточно. Воспроизведите нарушение и исправление
+на одном потребителе, как в [тестах FSD](../../scripts/fsd-boundaries.test.mjs).
