@@ -100,7 +100,8 @@ flowchart TD
 | `no-restricted-imports`   | Параллельные способы выполнять запросы                     | Прямой вызов хука TanStack корректно типизирован | Импорт `useQuery` или `useMutation` → `useApiQuery` или `useApiMutation` | Оба исходных хука импортирует только `reactQuery.ts`. `useQueryClient` разрешён.                     | Да           |
 | `no-restricted-globals`   | Запрос обходит клиент и перехватчик                        | `fetch` есть в типах DOM                         | `window.fetch('/me')` → `useApiQuery(endpoints.auth.me)`                 | В проверяемых исходниках исключений нет. Правило охватывает и сторонние URL.                         | Да           |
 
-Все три правила имеют уровень `error` и входят в `pnpm run check`. ESLint проверяет известные зависимости
+Эти три правила имеют уровень `error` и входят в `pnpm run check`. Дополнительно действуют
+[проверки FSD](../lint/architecture.md). ESLint проверяет известные зависимости
 и обращения к глобальному `fetch`. Правило `boundaries/dependencies` разрешает связь `index.ts → endpoints.ts`
 ради реестра, поэтому пропустит и реэкспорт внутренней функции `assertRegistered` из того же файла.
 Динамически вычисленные пути и произвольные сетевые библиотеки требуют отдельного рассмотрения на ревью.
@@ -129,8 +130,11 @@ flowchart TD
 
 - Тесты подключают [тестовый вход](../../src/shared/api/msw/testing.ts), который реэкспортирует сервер.
   Внешним тестам запрещён прямой импорт `server.ts`. Внутренние тесты `shared/api/__tests__` сохраняют доступ к файлам модуля.
-- Только [server.ts](../../src/shared/api/msw/server.ts) подключает `msw/node`. Правило проверяет полный путь
-  пакета через `dependency.source`, поэтому `msw/http` остаётся доступен обоим окружениям.
+- Пакет `msw` и его подпути, включая `msw/http`, доступны только инфраструктуре `shared/api/msw` и тестам.
+  Проверка `module.source` охватывает пакет целиком. Следующий запрет по полному `dependency.source`
+  оставляет `msw/node` только [server.ts](../../src/shared/api/msw/server.ts).
+- Виртуальный вход `virtual:msw` использует [start.ts](../../src/shared/api/msw/start.ts).
+  Обычные модули API, включая `reactQuery.ts`, не могут загрузить браузерные моки или сервер.
 
 ### Что проверяется помимо импортов
 

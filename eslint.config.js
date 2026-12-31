@@ -32,7 +32,7 @@ export default [
   ...pluginRouter.configs['flat/recommended'], // TanStack Query
   ...pluginQuery.configs['flat/recommended'], // Игнорим генерируемое дерево роутов
   {
-    ignores: ['**/routeTree.gen.ts', 'coverage/**', 'build/**', '.storybook/**'],
+    ignores: ['src/routeTree.gen.ts', 'coverage/**', 'build/**', '.storybook/**'],
   },
   // Prettier — последним
   eslintConfigPrettier,
