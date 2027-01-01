@@ -173,7 +173,7 @@ CI проверяет версию Node.js (26.x) и сверяет версию
 Во всех запусках выполняются тест форматтера, `pnpm run check` (lock-файлы, Prettier, ESLint и тесты границ
 [API](../../scripts/api-boundaries.test.mjs), [FSD](../../scripts/fsd-boundaries.test.mjs),
 [циклов исполнения](../lint/architecture.md#l3-откуда-возникает-цикл),
-[типов и исключений](../lint/type-safety.md#как-воспроизвести)),
+[типов и исключений](../lint/type-safety.md#как-воспроизвести), [React Hooks](../lint/react-hooks.md)),
 `pnpm run test:app` и `pnpm run build` (Vite и `tsc` с [noEmit](../../tsconfig.json)).
 После установки Chromium CI выполняет `pnpm run test:storybook` и `pnpm run build-storybook`.
 [Команды для локальной проверки](../../README.md#проверки-и-сборка).

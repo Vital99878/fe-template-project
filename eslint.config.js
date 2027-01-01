@@ -6,11 +6,11 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 
 import { tanstackConfig } from '@tanstack/eslint-config'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
-import reactHooks from 'eslint-plugin-react-hooks'
 import pluginRouter from '@tanstack/eslint-plugin-router'
 import pluginQuery from '@tanstack/eslint-plugin-query'
 
 import architecture from './eslint/architecture.js'
+import reactHooks from './eslint/react-hooks.js'
 import typeSafety from './eslint/type-safety.js'
 
 export default [
@@ -25,19 +25,16 @@ export default [
       'storybook-static/**',
     ],
   },
-  ...tanstackConfig, // React Hooks
-  {
-    plugins: { 'react-hooks': reactHooks, 'simple-import-sort': simpleImportSort },
-    rules: reactHooks.configs.recommended.rules,
-  }, // TanStack Router
-  ...pluginRouter.configs['flat/recommended'], // TanStack Query
-  ...pluginQuery.configs['flat/recommended'], // Игнорим генерируемое дерево роутов
+  ...tanstackConfig,
+  ...reactHooks,
+  ...pluginRouter.configs['flat/recommended'],
+  ...pluginQuery.configs['flat/recommended'],
   {
     ignores: ['src/routeTree.gen.ts', 'coverage/**', 'build/**', '.storybook/**'],
   },
-  // Prettier — последним
   eslintConfigPrettier,
   {
+    plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
       // сортировка import'ов
       'simple-import-sort/imports': [

@@ -42,7 +42,8 @@ pnpm exec playwright install chromium --only-shell
 | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `node --test scripts/commitlint-formatter.test.cjs` | Проверяет вывод ошибок и предупреждений Commitlint                                     |
 | `pnpm run check`                                    | Проверяет lock-файлы, Prettier, ESLint и запускает тесты границ                        |
-| `pnpm run test:boundaries`                          | Проверяет FSD, API, циклы, [типы и исключения](docs/lint/type-safety.md)               |
+| `pnpm run test:boundaries`                          | Проверяет FSD, API, циклы, [типы и исключения](docs/lint/type-safety.md), React Hooks  |
+| `node --test scripts/react-hooks.test.mjs`          | Проверяет [уровни и примеры React Hooks](docs/lint/react-hooks.md)                     |
 | `pnpm exec tsc -p tsconfig.json --noEmit`           | Проверяет типы                                                                         |
 | `pnpm test`                                         | Запускает оба проекта Vitest                                                           |
 | `pnpm run test:app`                                 | Проверяет приложение, запросы и мутации в jsdom с сервером MSW                         |

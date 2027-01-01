@@ -18,7 +18,7 @@
     "preinstall": "npx only-allow pnpm",
     "check:lockfiles": "node scripts/check-lockfiles.cjs",
     "prepare": "husky",
-    "test:boundaries": "node --test --test-concurrency=1 scripts/api-boundaries.test.mjs scripts/fsd-boundaries.test.mjs scripts/runtime-cycles.test.mjs scripts/type-safety.test.mjs scripts/source-policy.test.mjs",
+    "test:boundaries": "node --test --test-concurrency=1 scripts/api-boundaries.test.mjs scripts/fsd-boundaries.test.mjs scripts/runtime-cycles.test.mjs scripts/type-safety.test.mjs scripts/source-policy.test.mjs scripts/react-hooks.test.mjs",
     "test:app": "vitest run --project app",
     "test:storybook": "vitest run --project storybook",
     "storybook": "storybook dev -p 6006",

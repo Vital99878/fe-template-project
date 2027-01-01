@@ -1,7 +1,11 @@
 # Каталог правил ESLint
 
-[Структура и импорты](architecture.md) · [Типобезопасность](type-safety.md) · [Запуск проверок](checks.md) ·
+[Структура и импорты](architecture.md) · [Типобезопасность](type-safety.md) · [React Hooks](react-hooks.md) · [Запуск проверок](checks.md) ·
 [Принципы](principles.md) · [Исключения](exceptions.md) · [Шаблон карточки](rule-template.md)
+
+Для ошибок хуков сначала определите [владельца состояния](../architecture/react-state.md).
+[Таблица React Hooks](react-hooks.md#область-и-строгость) связывает ID с уровнем,
+нарушением, исправлением и исполняемым примером. Для истории сверяйте итог после пресета Storybook.
 
 ## Как проверить импорт Button
 
