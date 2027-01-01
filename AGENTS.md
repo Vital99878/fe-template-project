@@ -41,6 +41,16 @@
 не копируй. Для нового случая покажи альтернативы и тест, получи [решение владельца](docs/lint/exceptions.md).
 Запусти `pnpm run check`, `pnpm exec tsc --noEmit` и `pnpm run test:app`.
 
+# Задачи React
+
+Сначала сверь [выбор состояния](docs/architecture/react-state.md#где-должно-жить-значение)
+и [правила React Hooks](docs/lint/react-hooks.md). Вычисляй производные значения при рендере,
+обрабатывай действия в событиях, проверяй зависимости хуков и очистку подписок.
+Не подавляй диагностику ради прохождения проверок. Для исключения нужно
+[решение владельца](docs/lint/exceptions.md). При изменении правил сначала воспроизведи
+нарушение и исправление через `node --test scripts/react-hooks.test.mjs`.
+Затем запусти `pnpm run check`, `pnpm exec tsc --noEmit` и `pnpm run test:app`.
+
 # Задачи UI
 
 При создании или изменении боковой навигации предусматривай [выбор стороны меню](docs/NFR%20ДЛЯ%20UI,%20UX.md#сторона-боковой-навигации).
@@ -146,6 +156,7 @@
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Запуск, маршруты, провайдеры | [Карта L1](docs/architecture/overview.md#карта-l1) и [структура приложения](README.md#структура-приложения)     |
 | Состояние и ошибки страницы  | [Профиль L2](docs/architecture/overview.md#профиль-l2) и [блоки интерфейса](src/shared/ui/blocks/readme.md)     |
+| React Hooks и состояние      | [Состояние L2 и ввод L3](docs/architecture/react-state.md) и [правила](docs/lint/react-hooks.md)                |
 | API и моки                   | [HTTP-запросы L2 и правила импорта L3](docs/architecture/http-api.md) и [MSW](docs/msw.md)                      |
 | Состав UI и доступность      | [Композиция L2 и меню L3](docs/architecture/ui-components.md) и [проверки](docs/NFR%20ДЛЯ%20UI,%20UX.md)        |
 | Компоненты интерфейса        | [Стилизация L2](docs/architecture/styling.md) и [базовые компоненты](src/shared/ui/readme.md)                   |
