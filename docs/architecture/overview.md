@@ -10,6 +10,8 @@
 объясняет границы слайсов, модулей shared и исключения для сборки.
 [Проверка DTO и исключений](../lint/type-safety.md) показывает, где достаточно компилятора
 и когда нужно проверить поля во время выполнения.
+[Выбор состояния React](react-state.md) помогает отделить вычисление при рендере
+от обработки события и подписки.
 
 Карта показывает, как приложение запускается в браузере и получает данные для `/profile/me`.
 [HTTP-запросы и границы shared/api](http-api.md) показывают путь чтения и изменения данных.
@@ -86,26 +88,36 @@ flowchart TD
     Page -->|query и queryKey| Guard["PageQueryGuard"]
     Guard -->|pending| Wait["Загрузка…"]
     Guard -->|success| Data["Показать data.name"]
-    Guard -->|"error · throw с __queryKey"| Boundary["RouteErrorBoundary"]
-    Boundary --> Screen["ErrorScreen"]
+    Guard -->|"error · throw с __queryKey"| Router["TanStack Router · корневой маршрут"]
+    Router -->|errorComponent| Boundary["RouteErrorBoundary"]
+    Boundary -->|передаёт onRetry| Screen["ErrorScreen"]
     Screen -->|Повторить| Retry["onRetry"]
-    Retry -->|"1. invalidateQueries"| Cache
-    Retry -->|"2. reset() · повторный рендер"| Page
+    Retry -->|invalidateQueries| Cache
+    Retry -->|после успешной инвалидации| Reset["reset() маршрута"]
+    Reset -->|повторное монтирование| Page
+    Retry -->|при отказе| Log["Записать ошибку и оставить экран"]
 ```
+
+**L2 · Действует.** Как профиль показывает результат запроса и восстанавливается после ошибки?
+Стрелки показывают переходы и вызовы, двусторонняя — запрос и чтение состояния из кеша.
+Родитель — [карта L1](#карта-l1).
 
 [ProfileMePage](../../src/pages/profile-me/ui/ProfileMePage.tsx) передаёт результат хука и ключ
 `['GET', '/me']` в [PageQueryGuard](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx).
 При первой загрузке виден текст «Загрузка…» с ролью `status`. При успехе `PageQueryGuard` вызывает
 `children(query.data)`, и страница выводит имя из кеша.
-Для запросов в приложении настроена одна автоматическая повторная попытка (`retry: 1`).
+Для запросов в [QueryClient](../../src/app/providers/queryClient.ts) настроена одна автоматическая повторная попытка (`retry: 1`).
 
 При окончательной ошибке `PageQueryGuard` добавляет к ней `__queryKey` и выбрасывает её.
-[RouteErrorBoundary](../../src/app/providers/router/RouteErrorBoundary.tsx) показывает
+TanStack Router выбирает `errorComponent` [корневого маршрута](../../src/routes/__root.tsx).
+Этот компонент, [RouteErrorBoundary](../../src/app/providers/router/RouteErrorBoundary.tsx), показывает
 [ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx). По кнопке **Повторить**
 обработчик дожидается `invalidateQueries({ queryKey: key, exact: true })`, затем вызывает `reset()`
 у границы маршрута. Страница снова монтируется, и хук повторяет запрос.
 Если обновление кеша отклонено, обработчик записывает причину в консоль и сохраняет
 экран ошибки. Это проверяет [тест повтора](../../src/app/providers/router/RouteErrorBoundary.test.tsx).
+В [App](../../src/app/App.tsx) внешняя [AppErrorBoundary](../../src/app/providers/errorBoundary/AppErrorBoundary.tsx)
+защищает вложенное дерево `RouterProvider` от необработанных ошибок рендера.
 
 ### Границы проверки
 
