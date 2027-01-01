@@ -1,9 +1,4 @@
-type User = {
-  id: string
-  name: string
-  email: string
-  createdAt: string
-}
+import type { UserDto } from '../../endpoints'
 
 let seq = 1
 export function resetUserSeq() {
@@ -22,7 +17,7 @@ function daysAgo(days: number) {
 
 const names = ['Виталий', 'Анна', 'Илья', 'Ольга', 'Михаил', 'Екатерина', 'Денис', 'Мария']
 
-export function makeUser(overrides?: Partial<User>): User {
+export function makeUser(overrides?: Partial<UserDto>): UserDto {
   const id = overrides?.id ?? nextId()
   const name = overrides?.name ?? names[(Number(id) - 1) % names.length]
   const email = overrides?.email ?? `user${id}@example.com`
@@ -34,5 +29,3 @@ export function makeUser(overrides?: Partial<User>): User {
 export function makeUsers(count = 25) {
   return Array.from({ length: count }, () => makeUser())
 }
-
-export type { User }

@@ -140,6 +140,9 @@
 
 Сначала сверь [схемы и точки входа](docs/architecture/http-api.md). При изменении границы
 сначала обнови диаграмму, затем код, [правила ESLint](eslint/architecture.js) и примеры нарушений.
+Держи DTO рядом с реестром и [называй тип по операции и части HTTP-контракта](docs/architecture/http-api.md#имена-и-владельцы-типов-http).
+В приложении используй вывод типов из операции. При необходимости импортируй `InferRequestBody`,
+`InferResponseBody`, `InferQueryParams` и `InferPathParams` из `@/shared/api`.
 Объявляй операции только в `endpoints`. В прикладном коде используй `useApiQuery` и `useApiMutation`,
 для ключей кеша — `apiQueryKey`. Не вызывай напрямую `request`, Axios или `fetch`.
 Не публикуй транспорт и фабрику контрактов в API приложения. Подключай `initApi` только в `main.tsx` и `src/test/setup.ts`.

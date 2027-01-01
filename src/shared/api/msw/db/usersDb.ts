@@ -1,7 +1,7 @@
-import type { User } from '../factories/user'
+import type { UserDto } from '../../endpoints'
 import { makeUsers, resetUserSeq } from '../factories/user'
 
-let users: Array<User> = []
+let users: Array<UserDto> = []
 
 export function resetUsersDb(seedCount = 25) {
   resetUserSeq()

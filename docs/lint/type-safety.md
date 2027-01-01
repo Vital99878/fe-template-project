@@ -27,18 +27,21 @@ flowchart TD
 
 ### Как подготовить изменение имени
 
-Внутри [реестра](../../src/shared/api/endpoints.ts) тип `UpdateMeRequest` требует строку `name`.
-Снаружи получаем тот же тип через существующий вход. В примере первая константа ошибочна.
+В [реестре](../../src/shared/api/endpoints.ts) `UpdateCurrentUserRequestBody` требует
+строковое поле `name`. Если нужно отдельно проверить тело запроса, извлеките его тип
+из операции через [публичный вход](../../src/shared/api/index.ts). В полном имени
+`InferRequestBody` видно, что речь идёт только о `body`. См. [переход со старых имён](../architecture/http-api.md#решение-и-переход).
+В примере первая константа ошибочна.
 
 ```ts
-import type { InferReq } from '@/shared/api'
+import type { InferRequestBody } from '@/shared/api'
 import { endpoints } from '@/shared/api'
 
-type UpdateMeRequest = InferReq<typeof endpoints.auth.updateMe>
+type UpdateCurrentUserRequestBody = InferRequestBody<typeof endpoints.auth.updateMe>
 
-const broken = {} as UpdateMeRequest
-const annotated: UpdateMeRequest = { name: 'Ирина' }
-const checked = { name: 'Ирина' } satisfies UpdateMeRequest
+const broken = {} as UpdateCurrentUserRequestBody
+const annotated: UpdateCurrentUserRequestBody = { name: 'Ирина' }
+const checked = { name: 'Ирина' } satisfies UpdateCurrentUserRequestBody
 ```
 
 С `as` TypeScript доверяет автору, и `broken.name` окажется `undefined`. Удалите поле
@@ -82,7 +85,12 @@ flowchart TD
 
 ```ts
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Типы запроса и ответа нужны компилятору. В объекте есть только method и path, поэтому ключ contract отсутствует.
-return Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>
+return Object.freeze({ method, path }) as Endpoint<
+  TRequestBody,
+  TResponseBody,
+  TQueryParams,
+  TPathParams
+>
 ```
 
 Это единственное согласованное владельцем отключение ESLint. Потребитель — реестр операций.
@@ -95,7 +103,9 @@ return Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>
 игноров ESLint. Парсер TypeScript отличает комментарий от строки и проверяет дерево выражения.
 Единственный допустимый `as T` — результат `Object.freeze({ method, path })` с указанными
 аргументами `Endpoint` в собственном `return` закрытой функции верхнего уровня
-`defineEndpoint` в [endpoints.ts](../../src/shared/api/endpoints.ts). Вложенная функция,
+`defineEndpoint` в [endpoints.ts](../../src/shared/api/endpoints.ts). Имена и порядок
+аргументов точные. [Отрицательный тест](../../scripts/source-policy.test.mjs)
+меняет местами `TQueryParams` и `TPathParams` и проверяет отказ. Вложенная функция,
 соседний `return` с ещё одним приведением или другая цель проверку не пройдут.
 
 Директива действует только на следующую строку. Нужен один точный ID и минимум пять слов
@@ -118,7 +128,7 @@ return Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>
 | `no-explicit-any`                                                                                             | Даже в strict автор может снять проверку через `any`.                                            | Вместо `state as any` объедините `state` и `patch` через spread.                                                                                                                 | Нет                                                                                                  | Да               |
 | `no-unsafe-assignment`, `no-unsafe-member-access`, `no-unsafe-call`, `no-unsafe-argument`, `no-unsafe-return` | `JSON.parse` возвращает `any`. Компилятор разрешит чтение, вызов и передачу произвольных данных. | Вместо `JSON.parse(raw).name` примите `unknown` и проверьте поля, как в [профиле MSW](../../src/shared/api/msw/state.ts).                                                        | Безопасно принять в `unknown`                                                                        | Да               |
 | `no-unsafe-type-assertion`, `no-unnecessary-type-assertion`                                                   | Сужение может скрыть пропуск поля. Лишнее приведение скрывает реальный вывод типа.               | Уберите `as AxiosError` и проверьте значение через `isAxiosError<unknown, unknown>`.                                                                                             | Только сужение в фабрике                                                                             | Да               |
-| `consistent-type-assertions`                                                                                  | Приведение литерала может обойти проверку DTO.                                                   | Вместо `{} as UpdateMeRequest` используйте аннотацию или `satisfies`. Для массивов действует тот же запрет.                                                                      | `as const`                                                                                           | Да               |
+| `consistent-type-assertions`                                                                                  | Приведение литерала может обойти проверку DTO.                                                   | Вместо `{} as UpdateCurrentUserRequestBody` используйте аннотацию или `satisfies`. Для массивов действует тот же запрет.                                                         | `as const`                                                                                           | Да               |
 | `no-floating-promises`, `no-misused-promises`                                                                 | TypeScript разрешает проигнорировать Promise и передать async-функцию обработчику `void`.        | Вместо `void save()` используйте `await`, возврат вызывающему коду или `save().catch(handleError)`. См. [повтор запроса](../../src/app/providers/router/RouteErrorBoundary.tsx). | Нет                                                                                                  | Да               |
 | `ban-ts-comment`                                                                                              | Компилятор пропустит ошибку под `@ts-ignore` или в файле с `@ts-nocheck`.                        | Исправьте тип. В [отрицательных тестах](../../src/shared/api/__tests__/contract.types.ts) укажите, почему вызов ошибочен.                                                        | Только там допустим `@ts-expect-error` с описанием от 10 символов. Лишнюю директиву отклоняет `tsc`. | Да               |
 | Проверка дерева и директив                                                                                    | TypeScript разрешает даже `value as unknown` и не проверяет отключения ESLint.                   | Замените `<T>value` и `as T` проверкой полей. Уберите отключение файла, строки, диапазона или настройку правила в комментарии.                                                   | Только описанное выше выражение. `as const`, `satisfies` и псевдонимы импортов допустимы.            | Да               |

@@ -22,10 +22,88 @@ flowchart TD
 пунктир — зависимость от контракта или настройку. На схеме показан путь запроса при обращении к сети.
 Если данные в кеше актуальны, TanStack Query может вернуть их без HTTP-запроса.
 
+## Откуда профиль получает тип данных?
+
+```mermaid
+---
+config:
+  flowchart:
+    rankSpacing: 26
+    padding: 8
+    wrappingWidth: 340
+---
+flowchart TD
+    DTO["GetCurrentUserResponseBody"] -.->|TResponseBody в defineEndpoint| Me["endpoints.auth.me"]
+    Me -.->|тип операции задаёт T| Hook["useApiQuery(endpoints.auth.me)"]
+    Hook -.->|извлечение поля response| Result["InferResponseBody&lt;T&gt;"]
+    Result -.->|тип данных useQuery| Profile["ProfileMePage · q.data<br/>тело ответа или undefined"]
+    Profile -.->|PageQueryGuard при success| Data["data.name · string"]
+```
+
+**L3 · Действует.** Пунктир показывает, как TypeScript выводит тип из объявления
+операции. Здесь нет вызовов сети. Путь запроса во время выполнения показан
+[на схеме L2](#http-запросы-и-границы-sharedapi).
+
+В [реестре](../../src/shared/api/endpoints.ts) второй параметр `Endpoint` задаёт тело
+успешного ответа. [Хук](../../src/shared/api/reactQuery.ts) выводит `T` из аргумента и
+передаёт [`InferResponseBody<T>`](../../src/shared/api/endpoint.ts) в `useQuery`.
+В [ProfileMePage](../../src/pages/profile-me/ui/ProfileMePage.tsx) у `q.data` тип
+`{ id: string; name: string } | undefined`. [PageQueryGuard](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx)
+вызывает `children(query.data)` только при успехе. Внутри функции отображения
+`data.name` уже имеет тип `string` без ручной аннотации.
+
+## Имена и владельцы типов HTTP
+
+1. Транспортные типы принадлежат контракту операции. Для четырёх операций они определены
+   рядом с [реестром](../../src/shared/api/endpoints.ts) в `shared/api`. Не копируйте их в страницы.
+2. Прикладной моделью владеет слайс, которому она нужна. Если появится модель пользователя,
+   преобразование DTO в неё разместите рядом с моделью, например в `entities/user/api`.
+   Преобразование только для формы принадлежит соответствующей фиче.
+3. Если структура подходит потребителю, используйте данные хука напрямую, как в профиле.
+   Для этого отдельная модель или функция преобразования не нужна.
+
+Имя объединяет операцию и часть HTTP-контракта. У `Endpoint` и закрытой фабрики
+`defineEndpoint` одинаковый порядок параметров. Для отсутствующей части используем
+`void`. У `TQueryParams` и `TPathParams` это значение по умолчанию.
+
+| Операция         | Тело запроса                   | Тело успешного ответа        | Строка запроса           | Путь                    |
+| ---------------- | ------------------------------ | ---------------------------- | ------------------------ | ----------------------- |
+| `GET /me`        | `void`                         | `GetCurrentUserResponseBody` | `void`                   | `void`                  |
+| `PATCH /me`      | `UpdateCurrentUserRequestBody` | `void` (204)                 | `void`                   | `void`                  |
+| `GET /users/:id` | `void`                         | `GetUserByIdResponseBody`    | `void`                   | `GetUserByIdPathParams` |
+| `GET /users`     | `void`                         | `SearchUsersResponseBody`    | `SearchUsersQueryParams` | `void`                  |
+
+Полный объект `UserDto` содержит `id`, `name`, `email` и `createdAt`.
+Его используют `GetUserByIdResponseBody`, массив `SearchUsersResponseBody.items`
+и [фабрика MSW](../../src/shared/api/msw/factories/user.ts). Моки могут вернуть
+дополнительные поля профиля. Контракт `GET /me` гарантирует только `id` и `name`.
+
+### Решение и переход
+
+1 января 2027 года владелец проекта согласовал полные имена типов для потребителей
+[`@/shared/api`](../../src/shared/api/index.ts). Сокращение `InferReq` можно было
+принять за все аргументы запроса. Оно извлекает только тело. Внутренний
+[`RequestArgs`](../../src/shared/api/request.ts) объединяет `body`, `query`, `path` и `config`.
+
+| Часть контракта | Параметр типа   | Прежний импорт | Новый импорт        |
+| --------------- | --------------- | -------------- | ------------------- |
+| Тело запроса    | `TRequestBody`  | `InferReq`     | `InferRequestBody`  |
+| Тело ответа     | `TResponseBody` | `InferRes`     | `InferResponseBody` |
+| Строка запроса  | `TQueryParams`  | `InferQuery`   | `InferQueryParams`  |
+| Параметры пути  | `TPathParams`   | `InferPath`    | `InferPathParams`   |
+
+Немедленное удаление прежних имён сломало бы импорты. В публичном входе они остались
+как псевдонимы типов с `@deprecated`. Замените имя в `import type` и местах использования,
+сохранив путь и операцию, например `InferRequestBody<typeof endpoints.auth.updateMe>`.
+Вызовы хуков менять не нужно. DTO остаются внутри `shared/api`.
+[Проверки типов](../../src/shared/api/__tests__/contract.types.ts) сравнивают обе формы
+и вывод для четырёх операций. [Тесты значений](../../src/shared/api/__tests__/contract.test.ts)
+контролируют экспорты при выполнении.
+
 ## Архитектурные требования
 
 1. **Одна операция — один контракт.** В [реестре](../../src/shared/api/endpoints.ts) закрытая функция
-   `defineEndpoint<Body, Response, Query, Path>` связывает метод и путь с типами входных данных и результата.
+   `defineEndpoint<TRequestBody, TResponseBody, TQueryParams, TPathParams>` связывает метод и путь с типами входных данных и результата.
    Отсутствующий параметр обозначаем `void`. Хуки и [обработчики MSW](../../src/shared/api/msw/handlers.ts)
    используют один объект из `endpoints`.
 2. **Для прикладного кода есть два способа отправить запрос.** Читаем через `useApiQuery`, изменяем данные
@@ -45,11 +123,12 @@ flowchart TD
 ### Что гарантирует defineEndpoint
 
 В [реестре](../../src/shared/api/endpoints.ts) закрытая фабрика создаёт
-`endpoints.auth.me` вызовом `defineEndpoint<void, GetMeResponse>('GET', '/me')`.
+`endpoints.auth.me` вызовом `defineEndpoint<void, GetCurrentUserResponseBody>('GET', '/me')`.
 В JavaScript у результата два собственных поля — `method` и `path`. Фабрика вызывает
 `Object.freeze`, поэтому их нельзя изменить. Служебный ключ `[contract]` из
 [объявления Endpoint](../../src/shared/api/endpoint.ts) существует только для компилятора.
-Через него `InferReq`, `InferRes`, `InferQuery` и `InferPath` получают типы конкретной операции.
+Типы `InferRequestBody`, `InferResponseBody`, `InferQueryParams` и `InferPathParams`
+извлекают из `[contract]` типы полей `body`, `response`, `query` и `path` соответственно.
 Включение ключа в объект изменило бы его состав. Необязательный ключ позволил бы передать
 обычную пару метода и пути. Поэтому владелец согласовал одно приведение на возврате из фабрики.
 

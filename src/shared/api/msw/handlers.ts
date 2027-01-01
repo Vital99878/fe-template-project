@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw/http'
 
-import type { InferReq } from '../endpoint'
+import type { InferRequestBody } from '../endpoint'
 import { endpoints } from '../endpoints'
 
 import { getUserById, searchUsers } from './db/usersDb'
@@ -21,7 +21,7 @@ export const handlers = [
       if (!body || typeof body !== 'object' || !('name' in body) || typeof body.name !== 'string') {
         return jsonError(400, 'Ожидается строковое поле name')
       }
-      patchMe({ name: body.name } satisfies InferReq<typeof endpoints.auth.updateMe>)
+      patchMe({ name: body.name } satisfies InferRequestBody<typeof endpoints.auth.updateMe>)
 
       // 204 No Content
       return new HttpResponse(null, { status: 204 })

@@ -52,15 +52,15 @@ function check(code, ids = [], filePath = app) {
   })
 }
 
-const dto = "import type { UpdateMeRequest } from './endpoints'\n"
+const dto = "import type { UpdateCurrentUserRequestBody } from './endpoints'\n"
 for (const value of ['{}', '{\n  \n}']) {
-  check(dto + `const body = ${value} as UpdateMeRequest`, [
+  check(dto + `const body = ${value} as UpdateCurrentUserRequestBody`, [
     'consistent-type-assertions',
     'no-unsafe-type-assertion',
   ])
 }
-check(dto + "const body = { name: 'Ирина' } satisfies UpdateMeRequest")
-check(dto + "const body: UpdateMeRequest = { name: 'Ирина' }")
+check(dto + "const body = { name: 'Ирина' } satisfies UpdateCurrentUserRequestBody")
+check(dto + "const body: UpdateCurrentUserRequestBody = { name: 'Ирина' }")
 check("const data = [{ name: 'Ирина' }] as const")
 check('const data = [1] as number[]', ['consistent-type-assertions'])
 check('let value: any', ['no-explicit-any'])
@@ -69,13 +69,15 @@ check("JSON.parse('{}').name", ['no-unsafe-member-access'])
 check("JSON.parse('{}')()", ['no-unsafe-call'])
 check("declare function save(s: string): void; save(JSON.parse('{}'))", ['no-unsafe-argument'])
 check("function load() { return JSON.parse('{}') }", ['no-unsafe-return'])
-check(dto + 'const body = 5 as unknown as UpdateMeRequest', ['no-unsafe-type-assertion'])
+check(dto + 'const body = 5 as unknown as UpdateCurrentUserRequestBody', [
+  'no-unsafe-type-assertion',
+])
 check('declare const text: string; const extra = text as string', ['no-unnecessary-type-assertion'])
 check(
   dto +
     `const data: unknown = JSON.parse('{}')
 if (data && typeof data === 'object' && 'name' in data && typeof data.name === 'string') {
-  const request: UpdateMeRequest = { name: data.name }
+  const request: UpdateCurrentUserRequestBody = { name: data.name }
 }`,
 )
 
@@ -116,10 +118,10 @@ test('tsc включает contract.types.ts, отклоняет пропуск 
   host.readFile = (name) =>
     resolve(name) === file
       ? `
-    import type { UpdateMeRequest } from '../endpoints'
-    export const missing = {} satisfies UpdateMeRequest
+    import type { UpdateCurrentUserRequestBody } from '../endpoints'
+    export const missing = {} satisfies UpdateCurrentUserRequestBody
     // @ts-expect-error — при корректном DTO эта директива лишняя
-    export const valid = { name: 'Ирина' } satisfies UpdateMeRequest
+    export const valid = { name: 'Ирина' } satisfies UpdateCurrentUserRequestBody
   `
       : read(name)
   const program = ts.createProgram([file], config.options, host)

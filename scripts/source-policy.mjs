@@ -109,7 +109,7 @@ function isFactoryReturn(node, tree) {
     return false
 
   const { type, expression: call } = node
-  const params = ['TReq', 'TRes', 'TQuery', 'TPath']
+  const params = ['TRequestBody', 'TResponseBody', 'TQueryParams', 'TPathParams']
   if (
     !ts.isTypeReferenceNode(type) ||
     !named(type.typeName, 'Endpoint') ||

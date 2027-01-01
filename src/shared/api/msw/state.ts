@@ -1,12 +1,13 @@
+import type { UserDto } from '../endpoints'
+
 import { resetUsersDb } from './db/usersDb'
-import type { User } from './factories/user'
 import { makeUser } from './factories/user'
 
 const STORAGE_KEY = 'msw:state:me'
 
-let me: User = loadFromStorage() ?? makeUser()
+let me: UserDto = loadFromStorage() ?? makeUser()
 
-function isUser(value: unknown): value is User {
+function isUser(value: unknown): value is UserDto {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -21,7 +22,7 @@ function isUser(value: unknown): value is User {
   )
 }
 
-function loadFromStorage(): User | null {
+function loadFromStorage(): UserDto | null {
   if (typeof window === 'undefined') return null
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -42,17 +43,17 @@ function saveToStorage() {
   }
 }
 
-export function getMe(): User {
+export function getMe(): UserDto {
   return me
 }
 
-export function patchMe(patch: Partial<User>): User {
+export function patchMe(patch: Partial<UserDto>): UserDto {
   me = { ...me, ...patch }
   saveToStorage()
   return me
 }
 
-export function setMe(next: User): User {
+export function setMe(next: UserDto): UserDto {
   me = next
   saveToStorage()
   return me

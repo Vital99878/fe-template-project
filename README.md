@@ -104,7 +104,9 @@ export function useProfile() {
 }
 ```
 
-Чтобы добавить запрос, объявите его в `endpoints.ts` через `defineEndpoint<Body, Response, Query, Path>`.
+Чтобы добавить запрос, объявите его в `endpoints.ts` через
+`defineEndpoint<TRequestBody, TResponseBody, TQueryParams, TPathParams>`.
+Следуйте [соглашению об именах и владельцах типов](docs/architecture/http-api.md#имена-и-владельцы-типов-http).
 Для отсутствующих данных используйте `void`. Добавьте [сценарий MSW](docs/msw.md#новый-запрос)
 и тест по примеру [поиска пользователей](src/shared/api/__tests__/users.msw.test.ts).
 

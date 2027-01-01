@@ -1,24 +1,63 @@
 // Проверяет tsc. Функция не вызывается при запуске тестов.
 import { expectTypeOf } from 'vitest'
 
-import type { InferPath, InferQuery, InferReq, InferRes } from '../index'
+import type {
+  InferPath,
+  InferPathParams,
+  InferQuery,
+  InferQueryParams,
+  InferReq,
+  InferRequestBody,
+  InferRes,
+  InferResponseBody,
+} from '../index'
 import { endpoints } from '../index'
 import { apiQueryKey, useApiMutation, useApiQuery } from '../reactQuery'
 import { request } from '../request'
 
 export function useApiContractExamples() {
-  const path: InferPath<typeof endpoints.users.byId> = { id: '123' }
-  const query: InferQuery<typeof endpoints.users.search> = { q: 'a', limit: 5, page: 1 }
-  const body: InferReq<typeof endpoints.auth.updateMe> = { name: 'Ирина' }
-  const user = useApiQuery(endpoints.users.byId, { path })
   const me = useApiQuery(endpoints.auth.me)
-  expectTypeOf(me.data).toEqualTypeOf<InferRes<typeof endpoints.auth.me> | undefined>()
+  expectTypeOf(me.data).toEqualTypeOf<{ id: string; name: string } | undefined>()
+  expectTypeOf(me.data).toEqualTypeOf<InferResponseBody<typeof endpoints.auth.me> | undefined>()
   useApiQuery(endpoints.auth.me, undefined, { enabled: false })
-  useApiQuery(endpoints.users.search, { query })
-  expectTypeOf(user.data).toEqualTypeOf<InferRes<typeof endpoints.users.byId> | undefined>()
-  apiQueryKey(endpoints.users.search, { query })
+
+  const body: InferRequestBody<typeof endpoints.auth.updateMe> = { name: 'Ирина' }
   const update = useApiMutation(endpoints.auth.updateMe)
+  expectTypeOf<Parameters<typeof update.mutate>[0]['body']>().toEqualTypeOf<{ name: string }>()
+  expectTypeOf<InferResponseBody<typeof endpoints.auth.updateMe>>().toEqualTypeOf<void>()
+  expectTypeOf<ReturnType<typeof update.mutateAsync>>().toEqualTypeOf<Promise<void>>()
   update.mutate({ body })
+
+  type ExpectedUser = { id: string; name: string; email: string; createdAt: string }
+  const path: InferPathParams<typeof endpoints.users.byId> = { id: '123' }
+  expectTypeOf(path).toEqualTypeOf<{ id: string }>()
+  const user = useApiQuery(endpoints.users.byId, { path })
+  expectTypeOf(user.data).toEqualTypeOf<ExpectedUser | undefined>()
+  expectTypeOf(user.data).toEqualTypeOf<
+    InferResponseBody<typeof endpoints.users.byId> | undefined
+  >()
+
+  const query: InferQueryParams<typeof endpoints.users.search> = { q: 'a', limit: 5, page: 1 }
+  expectTypeOf(query).toEqualTypeOf<{
+    q: string
+    page: number
+    limit: number
+    sort?: string
+    order?: string
+  }>()
+  const search = useApiQuery(endpoints.users.search, { query })
+  expectTypeOf(search.data).toEqualTypeOf<
+    { limit: number; page: number; total: number; items: Array<ExpectedUser> } | undefined
+  >()
+  apiQueryKey(endpoints.users.search, { query })
+
+  // Совместимость прежних имён из публичного входа shared/api.
+  expectTypeOf<InferReq<typeof endpoints.auth.updateMe>>().toEqualTypeOf<typeof body>()
+  expectTypeOf<InferRes<typeof endpoints.auth.me>>().toEqualTypeOf<
+    InferResponseBody<typeof endpoints.auth.me>
+  >()
+  expectTypeOf<InferQuery<typeof endpoints.users.search>>().toEqualTypeOf<typeof query>()
+  expectTypeOf<InferPath<typeof endpoints.users.byId>>().toEqualTypeOf<typeof path>()
 
   // @ts-expect-error — запрос поиска требует объект query
   useApiQuery(endpoints.users.search, {})

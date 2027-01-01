@@ -1,7 +1,7 @@
 import type { QueryKey, UseMutationOptions, UseQueryOptions } from '@tanstack/react-query'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-import type { AnyEndpoint, Endpoint, InferRes } from './endpoint'
+import type { AnyEndpoint, Endpoint, InferResponseBody } from './endpoint'
 import { assertRegistered } from './endpoints'
 import type { RequestArgs, RequestParameters } from './request'
 import { request } from './request'
@@ -10,7 +10,7 @@ import type { AppError } from './types'
 type ReadEndpoint = Endpoint<void, unknown, unknown, unknown>
 
 type QueryOptions<T extends ReadEndpoint> = Omit<
-  UseQueryOptions<InferRes<T>, AppError, InferRes<T>, QueryKey>,
+  UseQueryOptions<InferResponseBody<T>, AppError, InferResponseBody<T>, QueryKey>,
   'queryKey' | 'queryFn'
 >
 
@@ -31,7 +31,7 @@ export function useApiQuery<T extends ReadEndpoint>(
   endpoint: T,
   ...[args, options]: RequestParameters<T, [options?: QueryOptions<T>]>
 ) {
-  return useQuery<InferRes<T>, AppError>({
+  return useQuery<InferResponseBody<T>, AppError>({
     ...options,
     queryKey: queryKey(endpoint, args),
     queryFn: () => request(endpoint, args),
@@ -41,12 +41,12 @@ export function useApiQuery<T extends ReadEndpoint>(
 export function useApiMutation<T extends AnyEndpoint>(
   endpoint: T,
   options?: Omit<
-    UseMutationOptions<InferRes<T>, AppError, RequestArgs<T>>,
+    UseMutationOptions<InferResponseBody<T>, AppError, RequestArgs<T>>,
     'mutationFn' | 'mutationKey'
   >,
 ) {
   assertRegistered(endpoint)
-  return useMutation<InferRes<T>, AppError, RequestArgs<T>>({
+  return useMutation<InferResponseBody<T>, AppError, RequestArgs<T>>({
     ...options,
     mutationKey: [endpoint.method, endpoint.path],
     mutationFn: (vars) => request(endpoint, vars),

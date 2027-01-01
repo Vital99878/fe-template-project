@@ -10,9 +10,10 @@ const file = 'src/shared/api/endpoints.ts'
 const rule = '@typescript-eslint/no-unsafe-type-assertion'
 const directive = `// eslint-disable-next-line ${rule}`
 const comment = `${directive} -- Типы параметров нужны только компилятору`
-const cast = 'Object.freeze({ method, path }) as Endpoint<TReq, TRes, TQuery, TPath>'
+const cast =
+  'Object.freeze({ method, path }) as Endpoint<TRequestBody, TResponseBody, TQueryParams, TPathParams>'
 const signature =
-  'function defineEndpoint<TReq, TRes, TQuery = void, TPath = void>(method: HttpMethod, path: string)'
+  'function defineEndpoint<TRequestBody, TResponseBody, TQueryParams = void, TPathParams = void>(method: HttpMethod, path: string)'
 const imports =
   "import type { Endpoint } from './endpoint'\nimport type { HttpMethod } from './types'"
 const example = `${imports}\n\n${signature} {\n  ${comment}\n  return ${cast}\n}`
@@ -69,6 +70,7 @@ test('неиспользуемое отключение само по себе �
 
 function rejects(name, code, reason, path = file) {
   test(name, () => {
+    if (path === file) assert.notEqual(code, example, 'Подстановка не изменила исходный пример')
     assert.throws(
       () => inspectSource(path, code),
       (error) => {
@@ -110,7 +112,11 @@ rejects(
   /приведение/,
 )
 rejects('изменён вызов', example.replace('Object.freeze', 'Object.seal'), /приведение/)
-rejects('изменена цель', example.replace('TQuery, TPath>', 'TPath, TQuery>'), /приведение/)
+rejects(
+  'переставлены параметры строки запроса и пути в приведении к Endpoint',
+  example.replace('TQueryParams, TPathParams>', 'TPathParams, TQueryParams>'),
+  /приведение/,
+)
 rejects(
   'второе приведение в той же строке',
   example.replace('return ', 'const v = 1 as number; return '),

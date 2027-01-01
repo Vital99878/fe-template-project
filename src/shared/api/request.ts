@@ -1,4 +1,11 @@
-import type { AnyEndpoint, Endpoint, InferPath, InferQuery, InferReq, InferRes } from './endpoint'
+import type {
+  AnyEndpoint,
+  Endpoint,
+  InferPathParams,
+  InferQueryParams,
+  InferRequestBody,
+  InferResponseBody,
+} from './endpoint'
 import { assertRegistered } from './endpoints'
 import { httpClient } from './httpClient'
 
@@ -6,9 +13,9 @@ type Argument<TKey extends string, T> = [T] extends [void]
   ? { [P in TKey]?: never }
   : { [P in TKey]: T }
 
-export type RequestArgs<T extends AnyEndpoint> = Argument<'body', InferReq<T>> &
-  Argument<'query', InferQuery<T>> &
-  Argument<'path', InferPath<T>> & {
+export type RequestArgs<T extends AnyEndpoint> = Argument<'body', InferRequestBody<T>> &
+  Argument<'query', InferQueryParams<T>> &
+  Argument<'path', InferPathParams<T>> & {
     config?: { signal?: AbortSignal; timeout?: number }
   }
 
@@ -31,14 +38,14 @@ function compilePath(template: string, params: unknown) {
   })
 }
 
-export function request<T extends WithoutParams>(endpoint: T): Promise<InferRes<T>>
+export function request<T extends WithoutParams>(endpoint: T): Promise<InferResponseBody<T>>
 export function request<T extends AnyEndpoint>(
   endpoint: T,
   args: RequestParameters<NoInfer<T>>[0],
-): Promise<InferRes<T>>
+): Promise<InferResponseBody<T>>
 export async function request<T extends AnyEndpoint>(endpoint: T, args?: RequestArgs<T>) {
   assertRegistered(endpoint)
-  const { data, status } = await httpClient.request<InferRes<T>>({
+  const { data, status } = await httpClient.request<InferResponseBody<T>>({
     method: endpoint.method,
     url: compilePath(endpoint.path, args?.path),
     params: args?.query,
