@@ -14,6 +14,11 @@ export function RouteErrorBoundary({ error, reset }: ErrorComponentProps) {
 
   const onRetry = () => {
     const key = extractQueryKey(error)
+    if (key === undefined) {
+      reset()
+      return
+    }
+
     qc.invalidateQueries({ queryKey: key, exact: true })
       .then(() => reset())
       .catch((cause: unknown) => console.error('Не удалось повторить запрос', cause))

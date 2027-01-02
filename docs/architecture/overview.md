@@ -94,9 +94,8 @@ flowchart TD
     Guard -->|"error · throw с __queryKey"| Router["TanStack Router · корневой маршрут"]
     Router -->|errorComponent| Boundary["RouteErrorBoundary"]
     Boundary -->|передаёт onRetry| Screen["ErrorScreen"]
-    Screen -->|Повторить| Retry["onRetry"]
-    Retry -->|invalidateQueries| Cache
-    Retry -->|после успешной инвалидации| Reset["reset() маршрута"]
+    Screen -->|Повторить| Retry["onRetry · точная инвалидация GET /me"]
+    Retry -->|после выполнения Promise| Reset["reset() маршрута"]
     Reset -->|повторное монтирование| Page
     Retry -->|при отказе| Log["Записать ошибку и оставить экран"]
 ```
@@ -111,16 +110,35 @@ flowchart TD
 `children(query.data)`, и страница выводит имя из кеша.
 Для запросов в [QueryClient](../../src/app/providers/queryClient.ts) настроена одна автоматическая повторная попытка (`retry: 1`).
 
-При окончательной ошибке `PageQueryGuard` добавляет к ней `__queryKey` и выбрасывает её.
+При окончательной ошибке запроса профиля `PageQueryGuard` добавляет к ней `__queryKey` и выбрасывает её.
 TanStack Router выбирает `errorComponent` [корневого маршрута](../../src/routes/__root.tsx).
 Этот компонент, [RouteErrorBoundary](../../src/app/providers/router/RouteErrorBoundary.tsx), показывает
-[ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx). По кнопке **Повторить**
-обработчик дожидается `invalidateQueries({ queryKey: key, exact: true })`, затем вызывает `reset()`
-у границы маршрута. Страница снова монтируется, и хук повторяет запрос.
-Если обновление кеша отклонено, обработчик записывает причину в консоль и сохраняет
-экран ошибки. Это проверяет [тест повтора](../../src/app/providers/router/RouteErrorBoundary.test.tsx).
+[ErrorScreen](../../src/shared/ui/blocks/error-screen/ErrorScreen.tsx) с кнопкой **Повторить**.
+После [сброса ошибки маршрута](#повтор-после-ошибки-маршрута-l3) страница снова монтируется.
 В [App](../../src/app/App.tsx) внешняя [AppErrorBoundary](../../src/app/providers/errorBoundary/AppErrorBoundary.tsx)
 защищает вложенное дерево `RouterProvider` от необработанных ошибок рендера.
+
+### Повтор после ошибки маршрута L3
+
+```mermaid
+flowchart TD
+    Retry["Повторить"] -->|извлечь ключ из ошибки| Key{"Ключ — массив?"}
+    Key -->|Нет| Reset["Сбросить ошибку маршрута"]
+    Key -->|Да| Invalidate["Инвалидировать только точный ключ"]
+    Invalidate -->|Promise выполнен| Reset
+    Invalidate -->|Promise отклонён| Log["Записать причину и оставить экран ошибки"]
+```
+
+**L3 · Действует.** Когда кнопка «Повторить» затрагивает кеш? Стрелки показывают действия
+[`onRetry`](../../src/app/providers/router/RouteErrorBoundary.tsx) и исходы инвалидации.
+Родитель — [профиль L2](#профиль-l2).
+
+Для запроса профиля обработчик ждёт `invalidateQueries({ queryKey: key, exact: true })`
+и затем вызывает `reset()`. Если ключ отсутствует или имеет неверный формат, обработчик
+сразу вызывает `reset()`. Пример без ключа — [ошибка рендера](../../src/routes/debug/crash.tsx).
+Передача `queryKey: undefined`
+сняла бы фильтр по ключу даже при `exact: true`. [Тесты повтора](../../src/app/providers/router/RouteErrorBoundary.test.tsx)
+проверяют, что остальные записи кеша сохраняют своё состояние.
 
 ### Границы проверки
 

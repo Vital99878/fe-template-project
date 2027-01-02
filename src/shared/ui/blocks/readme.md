@@ -12,7 +12,8 @@ import { ErrorScreen, PageQueryGuard } from '@/shared/ui/blocks'
   При ошибке добавляет переданный `queryKey` в `__queryKey` и выбрасывает ошибку.
 - [ErrorScreen](error-screen/ErrorScreen.tsx) показывает сообщение и доступные действия.
   Обработчик повтора передаёт вызывающая граница. [RouteErrorBoundary](../../../app/providers/router/RouteErrorBoundary.tsx)
-  инвалидирует запрос и сбрасывает ошибку маршрута.
+  при наличии ключа ждёт точечной инвалидации и сбрасывает ошибку маршрута.
+  Без ключа обработчик сразу сбрасывает ошибку маршрута, сохраняя состояние кеша.
 - Если остальная часть страницы остаётся доступной, используйте [InlineError](../inline-error/index.ts)
   из `@/shared/ui/inline-error`. В [Feedback/Status](../../../stories/Feedback.stories.tsx)
   показан повтор локального действия без сетевого запроса.

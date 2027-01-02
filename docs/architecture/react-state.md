@@ -159,9 +159,11 @@ function useLastResizeWidth() {
 
 В обычном обработчике события обрабатывайте сбой на месте. Для асинхронной операции
 используйте `await` с `try/catch`, `.catch` или верните Promise ответственному вызывающему коду.
-Например, [onRetry](../../src/app/providers/router/RouteErrorBoundary.tsx) сбрасывает
-маршрут после успешной инвалидации. [При отклонении Promise](../../src/app/providers/router/RouteErrorBoundary.test.tsx)
-обработчик записывает ошибку и оставляет экран для повторной попытки.
+Например, [onRetry](../../src/app/providers/router/RouteErrorBoundary.tsx) без ключа
+сразу сбрасывает ошибку маршрута. Если ключ есть, обработчик ждёт
+[точечной инвалидации](overview.md#повтор-после-ошибки-маршрута-l3).
+[При отклонении Promise](../../src/app/providers/router/RouteErrorBoundary.test.tsx)
+он записывает ошибку и оставляет экран для повторной попытки.
 
 ## Мемоизация
 
