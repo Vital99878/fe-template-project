@@ -17,7 +17,7 @@ const eslint = new ESLint({
   ruleFilter: ({ ruleId }) =>
     ruleId.startsWith('boundaries/') ||
     ruleId === structure ||
-    [restricted, 'no-restricted-globals'].includes(ruleId),
+    [restricted, 'no-restricted-globals', 'project/query-imports'].includes(ruleId),
 })
 
 // В памяти меняется только потребитель. Каждая цель, кроме виртуального модуля Vite,
@@ -293,7 +293,7 @@ for (const [from, code, rule] of [
   [`${api}/msw/handlers.ts`, "import 'msw/node'", dependency],
   [page, "import { endpoints } from '@/shared/api'"],
   [page, "import { apiQueryKey, useApiMutation, useApiQuery } from '@/shared/api/reactQuery'"],
-  [page, "import { useQueryClient } from '@tanstack/react-query'"],
+  [page, "import { useQueryClient } from '@tanstack/react-query'", 'project/query-imports'],
 ])
   check(from, code, rule)
 

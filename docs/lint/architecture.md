@@ -289,7 +289,7 @@ flowchart TD
 | `boundaries/dependencies` · транспорт и пакеты | Обход обработки ошибок или загрузка сервера. TypeScript знает типы клиента и MSW.        | Страница импортирует `axios` или `request` → `useApiQuery`. Фича импортирует `msw/http` → перенести обработчик в `shared/api/msw` | [Точки входа HTTP и MSW](../architecture/http-api.md#кто-что-импортирует), внутренние тесты API. Только `server.ts` использует `msw/node` | Да           |
 | `boundaries/dependencies` · вход               | Переименование реализации ломает потребителей. Типы доступны и по глубокому пути.        | `@/shared/ui/button/Button` → `@/shared/ui/button`                                                                                | Внутренние файлы одного владельца и [таблица входов](#l3-как-выбрать-точку-входа)                                                         | Да           |
 | `no-restricted-imports` · путь                 | Путь привязан к каталогу src. TypeScript всё равно находит файл.                         | `../../../../src/shared/ui/button` → `@/shared/ui/button`                                                                         | Для статического пути с `/src/` исключений нет                                                                                            | Да           |
-| `no-restricted-imports` · имя                  | Страница сама строит запрос и ключ, хотя хук типизирован.                                | `useQuery`, `useMutation` из TanStack → `useApiQuery`, `useApiMutation` и `apiQueryKey`                                           | Исходные хуки нужны `reactQuery.ts`. Странице доступен `useQueryClient`                                                                   | Да           |
+| `project/query-imports`                        | Страница получает весь клиент кеша. TypeScript проверяет сигнатуру, но не роль файла.    | Прямой `useQuery` → `useApiQuery`. Для доступа к клиенту обоснуйте сценарий                                                       | [Точные разрешения](../architecture/http-api.md#кто-может-импортировать-tanstack-query-напрямую)                                          | Да           |
 | `no-restricted-globals`                        | Запрос обходит клиент. Браузерный `fetch` объявлен в DOM.                                | `window.fetch('/me')` → `useApiQuery(endpoints.auth.me)`                                                                          | Нет, включая `globalThis.fetch`                                                                                                           | Да           |
 
 **Направление и вход.** В [Button](../../src/shared/ui/button/Button.tsx) импорт
@@ -299,6 +299,16 @@ flowchart TD
 [Spinner](../../src/shared/ui/spinner/index.ts) остаётся отдельным модулем.
 В shared сохраняются и [нормализация ошибки](../../src/shared/lib/errors/toAppError.ts),
 и [импорт типа AppError](../../src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx) из публичного API.
+
+**Доступ к TanStack Query.** [Локальное правило](../../eslint/query-imports.js) проверяет
+файлы JS и TS в `src`, включая JSX, TSX, MJS, CJS, MTS и CTS. В область входят
+`@tanstack/react-query`, `@tanstack/query-core`, `@tanstack/react-query-devtools`,
+`@tanstack/query-devtools` и их подпути. TanStack Router остаётся отдельной зависимостью.
+Обычного ограничения по имени недостаточно. Например, `import('@tanstack/react-query')`
+даёт весь модуль, а `PageQueryGuard` нужны только типы. Правило отклоняет также строковый
+`require()`, импорт всего модуля и прямые реэкспорты. Доступ к локальному
+`queryClient.ts` ограничен через `boundaries/dependencies` и оставлен только провайдеру.
+Вычисляемые пути и передачу клиента через произвольные функции проверяйте на ревью.
 
 **Пределы проверки.** Область правил структуры и зависимостей — `src/**/*.{ts,tsx,js,jsx}` за вычетом
 игнорируемой генерации. Для JS подключён [отдельный проект ESLint](../../eslint/tsconfig.json),

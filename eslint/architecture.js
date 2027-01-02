@@ -1,5 +1,7 @@
 import boundaries from 'eslint-plugin-boundaries'
 
+import queryImports from './query-imports.js'
+
 const allSources = 'src/**/*'
 const slicedLayers = ['pages', 'widgets', 'features', 'entities']
 const layers = ['app', ...slicedLayers, 'shared']
@@ -185,6 +187,14 @@ const policies = [
     from: file(httpFiles),
     allow: { to: axios },
   },
+  {
+    disallow: { to: file('src/app/providers/queryClient.ts') },
+    message: 'Общий клиент импортирует только QueryProvider. Используйте @/shared/api/reactQuery.',
+  },
+  {
+    from: file('src/app/providers/QueryProvider.tsx'),
+    allow: { to: file('src/app/providers/queryClient.ts') },
+  },
   // Последними закрываем соседние тесты и истории, в том числе внутри shared/api.
   {
     from: except(tests),
@@ -261,29 +271,15 @@ export default [
     rules: { 'no-restricted-imports': ['error', { patterns }] },
   },
   {
-    name: 'architecture/query-wrapper',
-    files: [`${api}/reactQuery.ts`],
+    name: 'architecture/source-imports',
+    files: sourceFiles,
     rules: { 'no-restricted-imports': ['error', { patterns: [sourcePath] }] },
   },
   {
-    name: 'architecture/query-hooks',
-    files: sourceFiles,
-    ignores: [`${api}/reactQuery.ts`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [sourcePath],
-          paths: [
-            {
-              name: '@tanstack/react-query',
-              importNames: ['useQuery', 'useMutation'],
-              message: 'Используйте useApiQuery или useApiMutation из @/shared/api/reactQuery.',
-            },
-          ],
-        },
-      ],
-    },
+    name: 'architecture/query-imports',
+    files: ['src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+    plugins: { project: { rules: { 'query-imports': queryImports } } },
+    rules: { 'project/query-imports': 'error' },
   },
   {
     name: 'architecture/dependencies',

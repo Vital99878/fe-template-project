@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { ESLint } from 'eslint'
+import ts from 'typescript'
+
+import { permissions } from '../eslint/query-imports.js'
 
 const boundary = 'boundaries/dependencies'
 const imports = 'no-restricted-imports'
+const query = 'project/query-imports'
 const globals = 'no-restricted-globals'
 
 // Проверяем конфигурацию проекта на мини-примерах без привязки текста к программе TypeScript.
 const eslint = new ESLint({
   overrideConfig: { languageOptions: { parserOptions: { project: false } } },
-  ruleFilter: ({ ruleId }) => [boundary, imports, globals].includes(ruleId),
+  ruleFilter: ({ ruleId }) => [boundary, imports, globals, query].includes(ruleId),
 })
 
 const page = 'src/pages/profile-me/ui/ProfileMePage.tsx'
@@ -18,6 +23,37 @@ const setup = 'src/test/setup.ts'
 const appTest = 'src/test/msw-query.error.test.tsx'
 const api = 'src/shared/api'
 const msw = `${api}/msw`
+const wrapper = `${api}/reactQuery.ts`
+const provider = 'src/app/providers/QueryProvider.tsx'
+const retry = 'src/app/providers/router/RouteErrorBoundary.tsx'
+const guard = 'src/shared/ui/blocks/page-query-guard/PageQueryGuard.tsx'
+
+// ESLint ловит лишний импорт. Обратная проверка не даёт оставить лишнее разрешение.
+test('каждое разрешение Query обосновано и совпадает с импортами своего файла', () => {
+  const seen = new Set()
+  for (const { files, source, values = [], types = [], reason } of permissions) {
+    assert.ok(reason?.trim(), `Нет обоснования для ${files.join(', ')}`)
+    assert.ok(files.length && (values.length || types.length), 'Пустое разрешение Query')
+    for (const file of files) {
+      const key = `${file} → ${source}`
+      assert.ok(!seen.has(key), `Повторное разрешение ${key}`)
+      seen.add(key)
+      const tree = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest)
+      const actual = { values: new Set(), types: new Set() }
+      for (const statement of tree.statements) {
+        if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== source)
+          continue
+        const clause = statement.importClause
+        if (!clause?.namedBindings || !ts.isNamedImports(clause.namedBindings)) continue
+        for (const name of clause.namedBindings.elements) {
+          const names = clause.isTypeOnly || name.isTypeOnly ? actual.types : actual.values
+          names.add((name.propertyName ?? name.name).text)
+        }
+      }
+      assert.deepEqual(actual, { values: new Set(values), types: new Set(types) }, key)
+    }
+  }
+})
 
 const cases = [
   [page, "import { endpoints } from '@/shared/api'"],
@@ -91,10 +127,65 @@ const cases = [
   [`${api}/request.ts`, "import axios from 'axios'", boundary],
   [page, "import axios from 'axios'", boundary],
   [page, "void import('axios')", boundary],
-  [`${api}/reactQuery.ts`, "import { useQuery, useMutation } from '@tanstack/react-query'"],
-  [page, "import { useQuery as query } from '@tanstack/react-query'", imports],
-  [page, "import { useMutation } from '@tanstack/react-query'", imports],
-  [page, "import { useQueryClient, QueryClientProvider } from '@tanstack/react-query'"],
+  [wrapper, "import { useQuery as read, useMutation, type QueryKey } from '@tanstack/react-query'"],
+  [wrapper, "import { useQuery, useQueryClient } from '@tanstack/react-query'", query],
+  [wrapper, "export { useQuery } from '@tanstack/react-query'", query],
+  [wrapper, "import { useQuery as read } from '@tanstack/react-query'; export { read }", query],
+  [
+    wrapper,
+    "import { useMutation } from '@tanstack/react-query'; export default useMutation",
+    query,
+  ],
+  [wrapper, "import type { useQuery } from '@tanstack/react-query'", query],
+  [wrapper, "import { useQuery } from '@tanstack/react-query-devtools'", query],
+  [wrapper, "import * as query from '@tanstack/react-query'", query],
+  [wrapper, "import '@tanstack/react-query'", query],
+  [wrapper, "void import('@tanstack/react-query')", query],
+  [wrapper, "import { useQuery } from '@tanstack/react-query/build/modern'", query],
+  [page, "import { useQuery as query } from '@tanstack/react-query'", query],
+  [page, "import { useMutation } from '@tanstack/react-query'", query],
+  [page, "import { useQueryClient, QueryClientProvider } from '@tanstack/react-query'", query],
+  [page, "import { useSuspenseQuery } from '@tanstack/react-query'", query],
+  [page, "import type { QueryKey } from '@tanstack/react-query'", query],
+  [page, "type Key = import('@tanstack/react-query').QueryKey", query],
+  [page, "export * from '@tanstack/react-query'", query],
+  [page, "export type { QueryKey } from '@tanstack/react-query'", query],
+  [page, "import q from '@tanstack/react-query'", query],
+  [page, "import {} from '@tanstack/react-query'", query],
+  [page, 'void import(`@tanstack/react-query`)', query],
+  [page, "const q = require('@tanstack/react-query')", query],
+  [page, "import q = require('@tanstack/react-query')", query],
+  [page, "import { QueryClient } from '@tanstack/query-core'", query],
+  [page, "import { QueryDevtools } from '@tanstack/query-devtools'", query],
+  [page, "import { Link } from '@tanstack/react-router'"],
+  [page, "import { apiQueryKey, useApiQuery } from '@/shared/api/reactQuery'"],
+  [provider, "import { ReactQueryDevtools } from '@tanstack/react-query-devtools'"],
+  [page, "import { ReactQueryDevtools } from '@tanstack/react-query-devtools'", query],
+  [provider, "import { QueryClientProvider } from '@tanstack/react-query'"],
+  [provider, "import { QueryClient } from '@tanstack/react-query'", query],
+  [provider, "import { queryClient } from './queryClient'"],
+  [retry, "import { queryClient } from '../queryClient'", boundary],
+  [main, "import { queryClient } from '@/app/providers/queryClient'", boundary],
+  [retry, "import { useQueryClient } from '@tanstack/react-query'"],
+  [retry, "import { useQuery } from '@tanstack/react-query'", query],
+  [guard, "import type { QueryKey, UseQueryResult } from '@tanstack/react-query'"],
+  [guard, "import { QueryKey } from '@tanstack/react-query'", query],
+  [
+    guard,
+    "import type { QueryKey as Key } from '@tanstack/react-query'; export type { Key }",
+    query,
+  ],
+  [guard, "import { useQueryClient } from '@tanstack/react-query'", query],
+  [appTest, "import { QueryClient, QueryClientProvider } from '@tanstack/react-query'"],
+  [appTest, "import { useQueryClient } from '@tanstack/react-query'", query],
+  [
+    'src/test/msw-mutation.invalidate.test.tsx',
+    "import { useQueryClient } from '@tanstack/react-query'",
+  ],
+  ['src/test/new.test.tsx', "import { QueryClient } from '@tanstack/react-query'", query],
+  ['src/stories/Actions.stories.tsx', "import { useQuery } from '@tanstack/react-query'", query],
+  ['src/shared/lib/demo/demo.mjs', "import { useQuery } from '@tanstack/react-query'", query],
+  ['src/shared/lib/demo/demo.cjs', "require('@tanstack/react-query')", query],
   [page, "fetch('/api')", globals],
   [page, "window.fetch('/api')", globals],
   [page, "globalThis.fetch('/api')", globals],

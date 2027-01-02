@@ -164,6 +164,12 @@
 `InferResponseBody`, `InferQueryParams` и `InferPathParams` из `@/shared/api`.
 Объявляй операции только в `endpoints`. В прикладном коде используй `useApiQuery` и `useApiMutation`,
 для ключей кеша — `apiQueryKey`. Не вызывай напрямую `request`, Axios или `fetch`.
+Прямой импорт TanStack Query по умолчанию запрещён, включая типы, тесты и истории.
+Сверь [границу доступа](docs/architecture/http-api.md#кто-может-импортировать-tanstack-query-напрямую).
+Для нового доступа назови точный файл, пакет, имена и причину, почему существующего API недостаточно.
+Согласуй изменение с владельцем. Обнови [список разрешений](eslint/query-imports.js), документацию
+и тесты разрешённого и запрещённого импорта в том же коммите. Не открывай папку целиком.
+Если импорт больше не нужен, удали и разрешение.
 Не публикуй транспорт и фабрику контрактов в API приложения. Подключай `initApi` только в `main.tsx` и `src/test/setup.ts`.
 Для серверных моков в тестах используй `@/shared/api/msw/testing`.
 Проверь `pnpm run check` (включает `test:boundaries`), `pnpm run test:app` и `pnpm run build`.
